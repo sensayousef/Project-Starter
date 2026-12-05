@@ -10,7 +10,7 @@
 | Tech stack, folder structure, patterns | `architecture.md` | Framework choices, src/ layout, key patterns |
 | Decision log (ADR) | `decisions.md` | Append-only record of architectural decisions and their rationale |
 | Skills, packs, audit, advisor | `skills.md` | How skills are selected and installed, what was reviewed, the HTML-page skill audit |
-| Template updates in both directions | `template-sync.md` | Applying the template to a project, scanning projects for improvements |
+| Template updates in both directions | `template-sync.md` | Applying the template to a project, scanning projects for improvements, per-project hook settings |
 | Rules learned across projects | `shared-lessons.md` | Template-owned rules, read at session start |
 
 ---

@@ -22,7 +22,7 @@ If they start with `config`, `clean` or `update`, or the user asks to change a s
 
 The project's own reply rule wins. Without one, make a page for: 3+ related concepts, a flow or state change, a comparison across 3+ dimensions, or a hierarchy or timeline. Otherwise answer in text.
 
-- If the context has the `[answer-me-with-html always-on]` token, any conclusion gets a small page (2 to 4 panels), except small talk, a sentence or two with no conclusion, raw command output, or a request for plain text.
+- If a rules file such as `CLAUDE.md` or `AGENTS.md` contains the `[answer-me-with-html always-on]` line, any conclusion gets a small page (2 to 4 panels), except small talk, a sentence or two with no conclusion, raw command output, or a request for plain text.
 - A report to a parent agent gets no page unless the task asks for one. Return the findings and evidence it asked for.
 - A page **replaces** chat text. Do not repeat its tables or lists in the reply.
 - Files an assistant reads later (logs, lessons, indexes, handoffs) stay Markdown.
