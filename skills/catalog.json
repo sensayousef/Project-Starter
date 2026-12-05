@@ -1,0 +1,158 @@
+{
+  "cli": "skills@1.10.1",
+  "reviewed": "2026-12-05",
+  "limits": { "bodyTokens": 5000, "coreDescriptionTokens": 900 },
+  "budgetExceptions": {
+    "answer-me-with-html": "Upstream body is about 7.4k tokens. Kept whole so it stays comparable with upstream."
+  },
+  "pinnedFiles": {
+    ".claude/skills/answer-me-with-html/scripts/am.mjs": "2a290200ac883f941d3c1de7e2acfc9f382ce20fa7504f0af9ac6bbb0ea32fa1"
+  },
+  "core": [
+    { "name": "project-kickoff", "source": "this template", "commit": null, "license": "project", "changes": "written here" },
+    { "name": "ponytail", "source": "DietrichGebert/ponytail", "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10", "license": "MIT", "changes": "none" },
+    { "name": "systematic-debugging", "source": "obra/superpowers", "commit": "22f0b463e7a5e579904dd6211a520321035526f7", "license": "MIT", "changes": "sibling skill references renamed to the ones shipped here" },
+    { "name": "tdd", "source": "mattpocock/skills", "commit": "72188b29f453b07d5759c56e303e1542cb1cea92", "license": "MIT", "changes": "removed a pointer to a skill that is not shipped" },
+    { "name": "verification-before-completion", "source": "obra/superpowers", "commit": "22f0b463e7a5e579904dd6211a520321035526f7", "license": "MIT", "changes": "none" },
+    { "name": "research", "source": "mattpocock/skills", "commit": "72188b29f453b07d5759c56e303e1542cb1cea92", "license": "MIT", "changes": "none" },
+    { "name": "security-and-hardening", "source": "addyosmani/agent-skills", "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488", "license": "MIT", "changes": "shorter description, one sibling reference renamed" },
+    { "name": "ui-design", "source": "anthropics/skills (frontend-design)", "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0", "license": "Apache-2.0", "changes": "renamed so a personal frontend-design skill does not shadow it" },
+    { "name": "caveman", "source": "JuliusBrussee/caveman", "commit": "41d4d9afb04a62a4ced3285326998b44895493b1", "license": "Apache-2.0", "changes": "removed aliases for skills that are not shipped" },
+    { "name": "answer-me-with-html", "source": "QingYunA/answer-me-with-html", "commit": "dd02b7a5bdb11f8a4fdcb611b20f81f85fb15697", "license": "MIT", "changes": "shorter description. Re-audit before changing the commit (docs/skills.md)" }
+  ],
+  "sources": {
+    "vercel-labs/agent-skills": { "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb", "license": "MIT per README and skill frontmatter" },
+    "addyosmani/agent-skills": { "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488", "license": "MIT" },
+    "jiji262/claude-design-skill": { "commit": "4cc781d4971c1956a686bcfc78ce8d81f99c8230", "license": "MIT" },
+    "flutter/agent-plugins": { "commit": "ff6d472ee66dbed566c4500edee460c94fde0a02", "license": "BSD-3-Clause" },
+    "prisma/skills": { "commit": "8bc720f16102b3acce16e789c027f19b26492e87", "license": "MIT" },
+    "supabase/agent-skills": { "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7", "license": "MIT" },
+    "expo/skills": { "commit": "1223b9b2e3e2081f6728369472601990515d9c58", "license": "MIT" },
+    "cloudflare/skills": { "commit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0", "license": "Apache-2.0" },
+    "firebase/agent-skills": { "commit": "2651897b88c2dd3313f4f1b348d46f42ec0b420f", "license": "Apache-2.0" },
+    "stripe/ai": { "commit": "6a71a48307fbae89b1b8dc414c2e040a9e633606", "license": "MIT" },
+    "docker/skills": { "commit": "ce4693b88722334625780ca8e9d54201b2d96f6d", "license": "Apache-2.0" },
+    "hashicorp/agent-skills": { "commit": "5e30fa5c867ba6777c37e4206babfd08049c396f", "license": "MPL-2.0" },
+    "mattpocock/skills": { "commit": "72188b29f453b07d5759c56e303e1542cb1cea92", "license": "MIT" },
+    "getsentry/skills": { "commit": "a582c51ee29d0f35e6ac321340796f77d43da733", "license": "Apache-2.0" },
+    "anthropics/skills": { "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0", "license": "Apache-2.0 per skill folder" },
+    "microsoft/playwright-cli": { "commit": "bca79d3697a752a0b7fbfaeb09bcff18b9dab0a2", "license": "Apache-2.0" }
+  },
+  "packs": {
+    "react": {
+      "why": "React and Next.js performance and composition",
+      "detect": { "deps": ["react", "next"], "unlessDeps": ["react-native"] },
+      "skills": { "vercel-labs/agent-skills": ["vercel-react-best-practices", "vercel-composition-patterns"] }
+    },
+    "web-ui": {
+      "why": "WCAG accessibility audit for web interfaces",
+      "detect": { "deps": ["react", "next", "vue", "svelte", "@angular/core", "astro"], "unlessDeps": ["react-native"] },
+      "skills": { "addyosmani/agent-skills": ["accessibility-engineering"] }
+    },
+    "react-native": {
+      "why": "React Native performance and UI rules",
+      "detect": { "deps": ["react-native"] },
+      "skills": { "vercel-labs/agent-skills": ["vercel-react-native-skills"] }
+    },
+    "expo": {
+      "why": "Expo project layout and routing",
+      "detect": { "deps": ["expo"] },
+      "skills": { "expo/skills": ["expo-project-structure", "expo-router"] }
+    },
+    "flutter": {
+      "why": "Flutter architecture, widget tests, layout fixes, analysis",
+      "detect": { "text": { "pubspec.yaml": "sdk: flutter" } },
+      "skills": { "flutter/agent-plugins": ["flutter-apply-architecture-best-practices", "flutter-add-widget-test", "flutter-fix-layout-issues", "dart-run-static-analysis"] }
+    },
+    "prisma": {
+      "why": "Prisma setup, client API and CLI",
+      "detect": { "deps": ["prisma", "@prisma/client"], "files": ["prisma/schema.prisma"] },
+      "skills": { "prisma/skills": ["prisma-orm-setup", "prisma-client-api", "prisma-cli"] }
+    },
+    "supabase": {
+      "why": "Supabase and Postgres practices, including row level security",
+      "detect": { "deps": ["@supabase/supabase-js"], "files": ["supabase/config.toml"], "text": { "pubspec.yaml": "supabase_flutter" } },
+      "skills": { "supabase/agent-skills": ["supabase", "supabase-postgres-best-practices"] }
+    },
+    "firebase": {
+      "why": "Firestore and Firebase Auth (these call npx firebase-tools@latest)",
+      "detect": { "deps": ["firebase", "firebase-admin"], "files": ["firebase.json"], "text": { "pubspec.yaml": "firebase_core" } },
+      "skills": { "firebase/agent-skills": ["firebase-firestore", "firebase-auth-basics"] }
+    },
+    "cloudflare": {
+      "why": "Cloudflare Workers practices",
+      "detect": { "files": ["wrangler.toml", "wrangler.json", "wrangler.jsonc"] },
+      "skills": { "cloudflare/skills": ["workers-best-practices"] }
+    },
+    "stripe": {
+      "why": "Stripe integration rules",
+      "detect": { "deps": ["stripe", "@stripe/stripe-js"], "text": { "requirements.txt": "stripe", "pyproject.toml": "stripe" } },
+      "skills": { "stripe/ai": ["stripe-best-practices"] }
+    },
+    "docker": {
+      "why": "Dockerfile baseline and Compose patterns",
+      "detect": { "files": ["Dockerfile", "compose.yaml", "compose.yml", "docker-compose.yml"] },
+      "skills": { "docker/skills": ["docker-project-foundations", "docker-compose-patterns"] }
+    },
+    "terraform": {
+      "why": "Terraform style and native tests",
+      "detect": { "extensions": [".tf"] },
+      "skills": { "hashicorp/agent-skills": ["terraform-style-guide", "terraform-test"] }
+    },
+    "mcp": {
+      "why": "Building MCP servers",
+      "detect": { "deps": ["@modelcontextprotocol/sdk", "@modelcontextprotocol/server"] },
+      "skills": { "anthropics/skills": ["mcp-builder"] }
+    },
+    "e2e": {
+      "why": "Browser automation and Playwright tests",
+      "detect": { "deps": ["@playwright/test", "playwright"] },
+      "skills": { "microsoft/playwright-cli": ["playwright-cli"] }
+    },
+    "api": {
+      "why": "Optional. Stable API and interface design",
+      "skills": { "addyosmani/agent-skills": ["api-and-interface-design"] }
+    },
+    "ci": {
+      "why": "Optional. CI/CD pipeline setup",
+      "skills": { "addyosmani/agent-skills": ["ci-cd-and-automation"] }
+    },
+    "design-studio": {
+      "why": "Optional. HTML mockups, decks, prototypes, design directions",
+      "skills": { "jiji262/claude-design-skill": ["claude-design"] }
+    },
+    "planning": {
+      "why": "Optional. Interview that stress-tests a plan",
+      "skills": { "mattpocock/skills": ["grilling"] }
+    },
+    "authoring": {
+      "why": "Optional. Writing CLAUDE.md, AGENTS.md and skills",
+      "skills": { "mattpocock/skills": ["writing-for-agents"] }
+    },
+    "pr": {
+      "why": "Optional. Reviewer-facing pull request descriptions",
+      "skills": { "getsentry/skills": ["pr-writer"] }
+    }
+  },
+  "manualTools": {
+    "graphify": {
+      "when": "A large existing codebase where file search stops being enough",
+      "source": "https://github.com/Graphify-Labs/graphify",
+      "needs": "Python 3.11.5+ and uv or pipx; skill body is about 12.8k tokens",
+      "audited": false
+    }
+  },
+  "indexRepos": [
+    "addyosmani/agent-skills", "android/skills", "angular/skills", "anthropics/skills", "auth0/agent-skills", "AvdLee/SwiftUI-Agent-Skill",
+    "better-auth/skills", "blader/humanizer", "cathrynlavery/diagram-design", "ClickHouse/agent-skills", "cloudflare/skills",
+    "coreyhaines31/marketingskills", "dart-lang/skills", "DietrichGebert/ponytail", "docker/skills", "dotnet/skills", "emilkowalski/skills",
+    "expo/skills", "firebase/agent-skills", "flutter/agent-plugins", "garrytan/gstack", "getsentry/sentry-for-ai", "getsentry/skills",
+    "google/skills", "Graphify-Labs/graphify", "hashicorp/agent-skills", "huggingface/skills", "jiji262/claude-design-skill",
+    "JuliusBrussee/caveman", "Leonxlnx/taste-skill", "mattpocock/skills", "microsoft/playwright-cli", "mongodb/agent-skills",
+    "neondatabase/agent-skills", "nextlevelbuilder/ui-ux-pro-max-skill", "obra/superpowers", "openai/skills", "OthmanAdi/planning-with-files",
+    "pbakaus/impeccable", "planetscale/database-skills", "prisma/skills", "QingYunA/answer-me-with-html", "redis/agent-skills",
+    "remotion-dev/skills", "resend/resend-skills", "shadcn-ui/ui", "stripe/ai", "supabase/agent-skills", "sveltejs/ai-tools",
+    "trailofbits/skills", "vercel-labs/agent-skills", "vercel-labs/skills", "vuejs-ai/skills",
+    "alirezarezvani/claude-skills", "K-Dense-AI/scientific-agent-skills", "obsidianmd/obsidian-skills", "sickn33/agentic-awesome-skills", "wshobson/agents"
+  ]
+}

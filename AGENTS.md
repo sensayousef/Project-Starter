@@ -4,6 +4,12 @@ Cross-tool instructions for any AI coding assistant working in this repo (Claude
 
 For the full project rules — session start, sprint workflow, folder ownership, code rules, testing protocol — see [CLAUDE.md](CLAUDE.md). Everything in CLAUDE.md applies to every assistant, not just Claude.
 
+## Skills and replies
+
+Skills are in `.claude/skills/` (catalog and setup: [docs/skills.md](docs/skills.md)). For assistants other than Claude Code, `node scripts/skills/select.mjs --agent codex,cursor --install` copies them to the folder those tools read. The Sonnet main model and Opus advisor settings apply to Claude Code only.
+
+The "Reply Format" section of [CLAUDE.md](CLAUDE.md#reply-format-overrides-any-skills-own-rule-about-how-a-reply-ends) applies to every assistant that has the `answer-me-with-html` skill: short answer, then the page link, then Read Aloud last. The page never replaces Read Aloud.
+
 ## Read Aloud Report (mandatory — coding assistants only)
 
 End **every** coding-assistant response that completes meaningful repository work — and every development session wrap-up — with a final section headed exactly `## 🔊 Read Aloud`. The user consumes this through a text-to-speech tool, so it must be written for the ear:

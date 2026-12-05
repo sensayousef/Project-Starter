@@ -1,4 +1,9 @@
 {
+  "model": "sonnet",
+  "advisorModel": "opus",
+  "env": {
+    "AM_NO_UPDATE_CHECK": "1"
+  },
   "permissions": {
     "allow": [
       "Bash(git *)",

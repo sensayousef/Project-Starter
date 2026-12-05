@@ -1,0 +1,2 @@
+# Vendored skills stay byte-identical to what was audited (see skills/catalog.json).
+.claude/skills/** -text

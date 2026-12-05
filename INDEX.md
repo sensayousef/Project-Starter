@@ -19,6 +19,8 @@
 | Architectural decision history (ADR) | `docs/decisions.md` |
 | Docs-only routing | `docs/INDEX.md` |
 | Sprint-log hook scripts | `scripts/sprint-log/` |
+| Skills: what's installed, packs, audit | `docs/skills.md`, `skills/catalog.json` |
+| Install or search skills | `scripts/skills/select.mjs` |
 | Env variable template | `.env.example` |
 | CI pipeline | `.github/workflows/ci.yml` |
 
@@ -33,6 +35,7 @@
 | `INDEX.md` | This file. Master TOC. |
 | `.env.example` | Documented template for every env var the app needs. No real values ever — copy to `.env` (gitignored). |
 | `.gitignore` | Version-control exclusions (multi-stack: Node, Python, Java/Kotlin, Dart, Rust) + `.claude/sprint-sessions/`. |
+| `.gitattributes` | Keeps vendored skills byte-identical to the audited files. |
 
 ---
 
@@ -61,6 +64,7 @@
 |---|---|
 | `INDEX.md` | Docs-only sub-index. Routes within `docs/`; the master map is this root `INDEX.md`. |
 | `architecture.md` | Stack table, folder structure, key patterns, external services. |
+| `skills.md` | Skill layers and commands, review scope, HTML-page skill audit, advisor notes. |
 | `decisions.md` | Append-only Architecture Decision Record (ADR) log. |
 
 ---
@@ -71,6 +75,20 @@
 |---|---|
 | `sprint-log/record-edit.mjs` | PostToolUse hook — records which file kinds were edited this session (observe only, never blocks). |
 | `sprint-log/check-sprint-log.mjs` | Stop hook — blocks session end if source code was edited but no sprint file was updated. |
+| `skills/select.mjs` | Detects the stack, installs matching skill packs at pinned commits, searches the index. |
+| `skills/validate.mjs` | Checks skill format, token budgets, licenses, pinned commits and the audited bundle hash. |
+| `skills/build-index.mjs` | Rebuilds `skills/index.tsv` from the listed repositories. |
+| `skills/lib.mjs` | Shared catalog, frontmatter and index helpers. |
+| `skills/skills.test.mjs` | Tests: `node --test scripts/skills/skills.test.mjs`. |
+
+---
+
+## `skills/` — catalog (not loaded by the assistant)
+
+| File | What's inside |
+|---|---|
+| `catalog.json` | Source of truth: core skills, packs, detection rules, pinned commits, budgets. |
+| `index.tsv` | 5,288 skills from 58 repositories, **unreviewed**, search only. |
 
 ---
 
@@ -78,7 +96,8 @@
 
 | File | What's inside |
 |---|---|
-| `settings.json` | Permission allowlist + the PostToolUse/Stop hooks that enforce the sprint-log rule. |
+| `settings.json` | Sonnet main model + Opus advisor, permission allowlist, update check off for HTML pages, sprint-log hooks. |
+| `skills/` | Core skills: `project-kickoff`, `ponytail`, `systematic-debugging`, `tdd`, `verification-before-completion`, `research`, `security-and-hardening`, `ui-design`, `caveman`, `answer-me-with-html`. |
 
 ---
 

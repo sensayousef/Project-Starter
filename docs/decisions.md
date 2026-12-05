@@ -19,3 +19,9 @@
 **Decision:** Organize by domain: `src/features/{domain}/`, shared code in `src/shared/`  
 **Alternatives:** Type-based flat folders — ruled out because they scatter one feature across many folders  
 **Consequences:** Each feature is self-contained; new developers find everything for a domain in one place
+
+### [2026-12-05] Small vendored skill core, packs fetched on demand
+**Context:** Over a thousand public skills exist. Every installed description costs context each session, and third-party skills run with the agent's permissions.  
+**Decision:** Vendor 10 core skills at pinned commits. List reviewed stack packs in `skills/catalog.json` and install them with `npx skills@1.10.1` at pinned commits. Index everything else for search only. Sonnet main model with Opus advisor. HTML answer pages always on, with Read Aloud kept last.  
+**Alternatives:** Vendor everything (bloat, stale copies, licensing); fetch everything (no offline core); own installer (the skills CLI already pins and locks).  
+**Consequences:** A new project starts with about 550 tokens of skill descriptions. Updating a skill means reviewing the new commit and editing the catalog. Installing packs needs Node 22.20+.

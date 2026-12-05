@@ -24,6 +24,16 @@ jobs:
   #     - run: pnpm test
   #     - run: pnpm build
 
+  skills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/skills/skills.test.mjs
+      - run: node scripts/skills/validate.mjs
+
   placeholder:
     runs-on: ubuntu-latest
     steps:

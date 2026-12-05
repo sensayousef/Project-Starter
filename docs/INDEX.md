@@ -9,6 +9,7 @@
 |-------|------|---------------|
 | Tech stack, folder structure, patterns | `architecture.md` | Framework choices, src/ layout, key patterns |
 | Decision log (ADR) | `decisions.md` | Append-only record of architectural decisions and their rationale |
+| Skills, packs, audit, advisor | `skills.md` | How skills are selected and installed, what was reviewed, the HTML-page skill audit |
 
 ---
 
