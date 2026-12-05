@@ -25,7 +25,7 @@ node scripts/template/apply.mjs <project> --components sprint-log --write
 | `rules` | Testing protocol and Read Aloud sections |
 | `skills` | Core skills and the pack selector |
 | `models` | Sonnet and Opus advisor, only where the project sets neither |
-| `html-replies` | HTML answer pages (needs `skills`, costs tokens) |
+| `html-replies` | A page in place of chat tables and findings. Works without `skills`. About 2,500 tokens to load once a session, then 500 to 2,500 a page |
 
 | Status | Meaning |
 |---|---|
@@ -51,3 +51,16 @@ Reads each project without changing it and lists what is new since the last deci
 - Template-owned files are listed in `template/manifest.json`.
 - Template-owned `CLAUDE.md` text sits between markers. Everything outside them belongs to the project.
 - Per-project values go in `.claude/template.json`, never into a shared script.
+
+## Per-project hook settings
+
+`.claude/template.json` is the project's file. Apply creates it once and never rewrites it.
+
+| Key | Meaning |
+|---|---|
+| `codeRoots` | Folders that count as code |
+| `ignorePaths` | Folders that never count |
+| `messages.missing` | The project's own guidance when code changed and a sprint file exists but was not updated |
+| `messages.noSprint` | The same, when there is no sprint file |
+
+A message replaces only the guidance lines. The "SPRINT LOG MISSING" header, the shell-append note and the file list stay. Files outside the project never count, including separate worktrees of the same repository.

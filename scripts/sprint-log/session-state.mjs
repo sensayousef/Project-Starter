@@ -10,6 +10,21 @@ import { randomBytes } from "node:crypto";
 
 export const STATE_DIR = join(".claude", "sprint-sessions");
 
+const DEFAULTS = {
+  codeRoots: ["src/", "frontend/", "backend/", "mobile/", "app/"],
+  ignorePaths: ["node_modules/", "/target/", "/dist/"],
+  messages: {},
+};
+
+// Project settings. A missing or unreadable file means the defaults, so the rule still applies.
+export function readConfig() {
+  try {
+    return { ...DEFAULTS, ...JSON.parse(readFileSync(join(".claude", "template.json"), "utf8")) };
+  } catch {
+    return DEFAULTS;
+  }
+}
+
 const eventsDir = (sessionId) => join(STATE_DIR, `${sessionId}.events`);
 // Written by earlier versions of the hooks; still read so a session that straddles the change is not lost.
 const legacyFile = (sessionId) => join(STATE_DIR, `${sessionId}.json`);

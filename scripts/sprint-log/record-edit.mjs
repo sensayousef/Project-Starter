@@ -4,32 +4,23 @@
 //
 // Project settings live in .claude/template.json, so this file stays identical
 // in every project and can be updated safely:
-//   { "codeRoots": ["src/"], "ignorePaths": ["/dist/"] }
+//   { "codeRoots": ["src/"], "ignorePaths": ["/dist/"],
+//     "messages": { "missing": "...", "noSprint": "..." } }
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { recordEvent } from "./session-state.mjs";
-
-const DEFAULTS = {
-  codeRoots: ["src/", "frontend/", "backend/", "mobile/", "app/"],
-  ignorePaths: ["node_modules/", "/target/", "/dist/"],
-};
-
-function config() {
-  try {
-    return { ...DEFAULTS, ...JSON.parse(readFileSync(join(".claude", "template.json"), "utf8")) };
-  } catch {
-    return DEFAULTS; // no config, or an unreadable one: enforce with the defaults
-  }
-}
+import { resolve } from "node:path";
+import { readConfig, recordEvent } from "./session-state.mjs";
 
 const slashes = (path) => path.replace(/\\/g, "/").toLowerCase();
 
 // Match whole folder names, relative to the project: a parent folder called
 // "app" or "src" must not make every file in the project count as code.
+// Files outside the project are ignored: another project's sprint file must not
+// count as this one's log.
 function classify(filePath, { codeRoots, ignorePaths }) {
-  const full = slashes(filePath);
-  const base = `${slashes(process.cwd())}/`;
-  const path = `/${(full.startsWith(base) ? full.slice(base.length) : full).replace(/^\//, "")}`;
+  const full = slashes(resolve(filePath));
+  const base = `${slashes(process.cwd()).replace(/\/$/, "")}/`;
+  if (!full.startsWith(base)) return null;
+  const path = `/${full.slice(base.length)}`;
   const has = (part) => path.includes(`/${part.toLowerCase().replace(/^\//, "")}`);
   if (ignorePaths.some(has)) return null;
   if (has("tasks/sprints/")) return "sprint";
@@ -40,7 +31,7 @@ function classify(filePath, { codeRoots, ignorePaths }) {
 try {
   const input = JSON.parse(readFileSync(0, "utf8"));
   const file = input.tool_input?.file_path || "";
-  const kind = classify(file, config());
+  const kind = file ? classify(file, readConfig()) : null;
   if (kind) recordEvent(input.session_id || "unknown", { kind, file });
 } catch {
   // Never break the session because bookkeeping failed.

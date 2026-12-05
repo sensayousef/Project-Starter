@@ -45,7 +45,7 @@ Known gaps in reviewed packs:
 
 - **caveman:** its own README reports 3% shorter output than "Answer concisely" at the median, for about 1,160 input tokens. Kept in the core by choice. Delete its folder and catalog entry to drop it.
 - **ponytail:** its own benchmark reports 47% of baseline lines of code and 74% of cost. Not independently checked.
-- **answer-me-with-html:** its `SKILL.md` body is about 7.4k tokens once loaded, and each page costs a draft on top. To make pages only on request, delete the always-on line in `CLAUDE.md`.
+- **answer-me-with-html:** upstream's `SKILL.md` was about 7.4k tokens once loaded. Ours is cut to a core of about 1.6k, with detail in `references/` that is read only when needed. A page costs a draft of roughly 500 to 2,500 tokens, so it pays off only when it replaces chat text. To make pages only on request, delete the Reply Format section in `CLAUDE.md`.
 
 ## answer-me-with-html audit (commit `dd02b7a5`, version 0.6.4)
 

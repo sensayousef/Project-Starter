@@ -31,3 +31,9 @@
 **Decision:** A manifest of template-owned files and marked `CLAUDE.md` blocks; per-project values in `.claude/template.json`; an apply script that updates only what a project never changed; a read-only scan with a decision record. Engine scripts live in this repo. The skills, project list and decisions live in the user's personal folder.  
 **Alternatives:** Copying files wholesale (destroys project changes); git subtree or a package (projects have different layouts); skills inside this public repo (would sit next to private project details).  
 **Consequences:** A new shared file must be added to the manifest. Nothing project-specific can be committed here. A project's own changes are never merged automatically: they are shown as conflicts.
+
+### [2026-12-05] Pages replace chat text, and the page skill is cut to a core
+**Context:** A health check found the page rule added a page on top of the chat answer, its skill file was about 7.4k tokens, and the template described it only as a token cost, so it was advised against. This replaces the "always on" part of the first skills decision.  
+**Decision:** Pages only for tables, diagrams, findings, comparisons and plans with choices; the chat answer is then one line and the link. Read Aloud is unchanged. `SKILL.md` is cut to a core and the rest moved to `references/`. `html-replies` installs without the skills pack.  
+**Alternatives:** Keep upstream's file whole (easy to compare, costs several thousand tokens a session); drop pages (loses the visual summary the user wants).  
+**Consequences:** Updating from upstream now means re-trimming `SKILL.md` by hand. `am.mjs` stays byte-identical and hash-pinned.

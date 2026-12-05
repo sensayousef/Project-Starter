@@ -80,7 +80,7 @@
 |---|---|
 | `sprint-log/record-edit.mjs` | PostToolUse hook — records which file kinds were edited this session (observe only, never blocks). |
 | `sprint-log/check-sprint-log.mjs` | Stop hook — blocks session end if source code was edited but no sprint file was updated. |
-| `sprint-log/session-state.mjs` | One record file per edit, so parallel edits are never lost. |
+| `sprint-log/session-state.mjs` | Project settings from `.claude/template.json`, and one record file per edit so parallel edits are never lost. |
 | `sprint-log/sprint-log.selftest.mjs` | Hook tests: `node --test scripts/sprint-log/sprint-log.selftest.mjs`. |
 | `template/apply.mjs` | Previews and applies the template to one project without overwriting its work. |
 | `template/scan.mjs` | Read-only scan of projects for improvements, with a decision record kept outside the repo. |
@@ -121,6 +121,7 @@
 |---|---|
 | `settings.json` | Sonnet main model + Opus advisor, permission allowlist, update check off for HTML pages, sprint-log hooks. |
 | `skills/` | Core skills: `project-kickoff`, `ponytail`, `systematic-debugging`, `tdd`, `verification-before-completion`, `research`, `security-and-hardening`, `ui-design`, `caveman`, `answer-me-with-html`. |
+| `skills/answer-me-with-html/references/` | Read only when needed: `hosts.md` (non-Claude-Code hosts, missing Node), `writing.md` (change markers, images, writing rules), `settings.md`, `codebase.md`, `video.md`. |
 
 ---
 

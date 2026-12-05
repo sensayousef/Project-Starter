@@ -3,7 +3,7 @@
 // to append a Session Log entry to the active sprint file first.
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { readState, clearState } from "./session-state.mjs";
+import { readConfig, readState, clearState } from "./session-state.mjs";
 
 function hasSprintFile() {
   try {
@@ -13,18 +13,24 @@ function hasSprintFile() {
   }
 }
 
+// A project may word the guidance its own way: "messages" in .claude/template.json.
+function guidance(key, standard) {
+  const own = readConfig().messages?.[key];
+  return typeof own === "string" && own.trim() ? [own] : standard;
+}
+
 function message(files) {
   const next = hasSprintFile()
-    ? [
+    ? guidance("missing", [
         "Before stopping: read tasks/active.md, open the CURRENT sprint file (the lowest-numbered",
         "sprint still listed there — sprints stay current until the user explicitly closes them),",
         "and append a dated entry under its '## Session Log' section using the format in CLAUDE.md",
         "(### YYYY-MM-DD — summary / What changed / Why / Status).",
-      ]
-    : [
+      ])
+    : guidance("noSprint", [
         "There is no active sprint: tasks/sprints/ has no sprint file. Create or promote one (see",
         "tasks/active.md), then add the Session Log entry to it.",
-      ];
+      ]);
   return [
     "SPRINT LOG MISSING: code files were modified this session but no sprint file was updated.",
     ...next,

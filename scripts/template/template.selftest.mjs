@@ -218,6 +218,19 @@ test('leak check reports private terms and passes a clean tree', (t) => {
   assert.deepEqual(findLeaks(root, ['nothing-like-this']), []);
 });
 
+test('the page component installs on its own, without the skills pack', (t) => {
+  const keys = plan({ target: repo(t, {}), components: ['html-replies'] }).map((i) => i.key);
+  assert.ok(keys.includes('.claude/skills/answer-me-with-html/SKILL.md'));
+  assert.ok(keys.includes('block:reply-format'));
+  assert.ok(keys.includes('lines:.gitattributes'));
+  assert.deepEqual(keys.filter((k) => k.includes('ponytail') || k === 'block:skills'), []);
+});
+
+test('the skills pack ships the page skill with its update check turned off', (t) => {
+  const keys = plan({ target: repo(t, {}), components: ['skills'] }).map((i) => i.key);
+  assert.ok(keys.includes('setting:env.AM_NO_UPDATE_CHECK'));
+});
+
 test('the committed manifest only names files that exist', () => {
   const manifest = loadManifest(ROOT);
   const missing = Object.values(manifest.components).flatMap((c) => [...(c.units || []).flat(), ...(c.seed || [])]).filter((p) => !existsSync(join(ROOT, p)));

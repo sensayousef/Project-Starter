@@ -2,6 +2,20 @@
 
 Versions are set in `manifest.json`. A project records the version it received in `.claude/template-lock.json`.
 
+## 2.1.0 — 2026-12-05
+
+**Fixed**
+- The sprint-log hook counted files outside the project, so another project's sprint file could satisfy the rule. Outside files are now ignored, including separate worktrees.
+- `skills` without `html-replies` let the caveman voice reach Read Aloud and left the page tool's update check on.
+
+**Changed**
+- Pages replace chat text: only for tables, diagrams, findings, comparisons and plans with choices, then one chat line and the link. Read Aloud is unchanged.
+- The page skill's `SKILL.md` is cut from about 7.4k tokens to about 1.6k; detail moved to `references/`.
+- `html-replies` installs on its own, without the skills pack, and states its real cost.
+
+**Added**
+- `messages.missing` and `messages.noSprint` in `.claude/template.json`, so a project keeps its own hook guidance.
+
 ## 2.0.0 — 2026-12-05
 
 **Fixed**

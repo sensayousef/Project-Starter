@@ -42,6 +42,22 @@
 - Review fixes: self-tests renamed to `*.selftest.mjs` (a project's test runner would have collected them); code folders matched as whole names relative to the project; apply warns when hooks move but a kept rule section would go stale; scan lists identity-handling code but not identity data
 - Status: 37 script tests and the validator pass; apply verified on a throwaway clone of one project and on an empty repo; previews left all five projects unchanged; leak check clean. The old hook lost 188 of 240 records in a parallel test. Open: no real project updated; the two skills not yet run in a fresh session; Codex hooks and team/cost rules deferred; most scanned lessons still unreviewed. Committed and pushed to `main` at the user's request, so the CI job runs there for the first time
 
+### 2026-12-05 — Read-only health audit of consumer projects and the HTML-page rule
+- What changed: this log only. No template or project code changed
+- Why: user asked for a health check across projects after applying the template, and why HTML answer pages keep being declined
+- Status: findings delivered as a local page, kept outside the repo. Template findings, all open: (1) the manifest, sync doc and apply step describe `html-replies` only as a token cost, so it is advised against; (2) `html-replies` forces the whole `skills` component; (3) the page rule adds to the chat reply instead of replacing it; (4) the page skill file is about 29 KB; (5) the sprint-log hook counts a sprint file edited outside the project; (6) applying hooks can replace a project's own block message; (7) `skills` without `html-replies` misses the Read Aloud guard and the update-check setting; (8) apply copies fixed files and blocks and does not adapt them to the codebase; (9) the rendered page uses a viewport height unit, so a host that renders pages inline can reject it. Waiting on the user's choices before any change
+
+### 2026-12-05 — Applied the audit choices: unsaved work protected, global context trimmed
+- What changed: this log only in this repo. Elsewhere, at the user's choice: pending commits pushed to feature branches, and duplicate always-loaded instruction files moved to a restorable backup
+- Why: user confirmed protecting work and trimming context first
+- Status: chosen but not started, waiting for approval of the plan: hook ignores files outside the project, per-project hook message, page replaces chat text (Read Aloud unchanged), smaller page skill, page component without the whole skills pack
+
+### 2026-12-05 — Template 2.1.0: outside files ignored, own hook messages, pages replace chat text
+- What changed: `scripts/sprint-log/` (outside-project files ignored; `messages` key; config reading moved to `session-state.mjs`; tests), `template/manifest.json` + `CHANGELOG.md`, `scripts/template/template.selftest.mjs`, `CLAUDE.md` + `AGENTS.md` (reply rule, Read Aloud guard in skills), page skill cut to a core with `references/hosts.md` and `writing.md`, `skills/catalog.json`, `docs/skills.md`, `docs/template-sync.md`, `docs/decisions.md`, `INDEX.md`
+- Why: user approved all steps of the plan from the health audit
+- Test change: the old "code roots" test recorded a path outside the project and expected it to count, which was the defect, so it now records a path inside
+- Status: 42 script tests, validator and leak check pass; component preview checked on an empty repository. The new reply rule and trimmed skill are not yet exercised in a fresh session. `am.mjs` unchanged, so its viewport-height unit remains. Not pushed
+
 ---
 
 > When done: move this file to `tasks/archive/sprint-01-init.md`, remove from `tasks/active.md`.

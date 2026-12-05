@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "components": {
     "sprint-log": {
       "description": "Hooks that require a sprint log entry after code changes",
@@ -40,6 +40,7 @@
         ["scripts/skills/lib.mjs", "scripts/skills/select.mjs", "scripts/skills/validate.mjs", "skills/catalog.json"],
         "docs/skills.md"
       ],
+      "settings": ["env.AM_NO_UPDATE_CHECK"],
       "lines": { ".gitattributes": [".claude/skills/** -text"] },
       "blocks": ["skills"]
     },
@@ -49,9 +50,10 @@
       "blocks": ["models"]
     },
     "html-replies": {
-      "description": "An HTML page with most answers (costs extra tokens)",
-      "requires": ["skills"],
+      "description": "A one-page visual answer in place of chat tables and findings (about 2,500 tokens to load once a session, then 500 to 2,500 a page)",
+      "units": [".claude/skills/answer-me-with-html"],
       "settings": ["env.AM_NO_UPDATE_CHECK"],
+      "lines": { ".gitattributes": [".claude/skills/** -text"] },
       "blocks": ["reply-format"]
     }
   }

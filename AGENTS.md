@@ -10,7 +10,7 @@ Also read [docs/shared-lessons.md](docs/shared-lessons.md) at session start.
 
 Skills are in `.claude/skills/` (catalog and setup: [docs/skills.md](docs/skills.md)). For assistants other than Claude Code, `node scripts/skills/select.mjs --agent codex,cursor --install` copies them to the folder those tools read. The Sonnet main model and Opus advisor settings apply to Claude Code only.
 
-The "Reply Format" section of [CLAUDE.md](CLAUDE.md#reply-format-overrides-any-skills-own-rule-about-how-a-reply-ends) applies to every assistant that has the `answer-me-with-html` skill: short answer, then the page link, then Read Aloud last. The page never replaces Read Aloud.
+The "Reply Format" section of [CLAUDE.md](CLAUDE.md#reply-format-overrides-any-skills-own-rule-about-how-a-reply-ends) applies to every assistant that has the `answer-me-with-html` skill: a page only for tables, diagrams, findings, comparisons and plans with choices; then one chat line, the page link, and the full Read Aloud last.
 
 ## Read Aloud Report (mandatory — coding assistants only)
 

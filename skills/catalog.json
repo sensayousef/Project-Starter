@@ -2,9 +2,7 @@
   "cli": "skills@1.10.1",
   "reviewed": "2026-12-05",
   "limits": { "bodyTokens": 5000, "coreDescriptionTokens": 900 },
-  "budgetExceptions": {
-    "answer-me-with-html": "Upstream body is about 7.4k tokens. Kept whole so it stays comparable with upstream."
-  },
+  "budgetExceptions": {},
   "pinnedFiles": {
     ".claude/skills/answer-me-with-html/scripts/am.mjs": "2a290200ac883f941d3c1de7e2acfc9f382ce20fa7504f0af9ac6bbb0ea32fa1"
   },
@@ -18,7 +16,7 @@
     { "name": "security-and-hardening", "source": "addyosmani/agent-skills", "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488", "license": "MIT", "changes": "shorter description, one sibling reference renamed" },
     { "name": "ui-design", "source": "anthropics/skills (frontend-design)", "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0", "license": "Apache-2.0", "changes": "renamed so a personal frontend-design skill does not shadow it" },
     { "name": "caveman", "source": "JuliusBrussee/caveman", "commit": "41d4d9afb04a62a4ced3285326998b44895493b1", "license": "Apache-2.0", "changes": "removed aliases for skills that are not shipped" },
-    { "name": "answer-me-with-html", "source": "QingYunA/answer-me-with-html", "commit": "dd02b7a5bdb11f8a4fdcb611b20f81f85fb15697", "license": "MIT", "changes": "shorter description. Re-audit before changing the commit (docs/skills.md)" }
+    { "name": "answer-me-with-html", "source": "QingYunA/answer-me-with-html", "commit": "dd02b7a5bdb11f8a4fdcb611b20f81f85fb15697", "license": "MIT", "changes": "shorter description; SKILL.md cut to a core, detail moved to references/hosts.md and references/writing.md. am.mjs unchanged. Re-audit before changing the commit (docs/skills.md)" }
   ],
   "sources": {
     "vercel-labs/agent-skills": { "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb", "license": "MIT per README and skill frontmatter" },

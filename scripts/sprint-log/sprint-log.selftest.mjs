@@ -58,11 +58,44 @@ test("parallel edits are all recorded", async (t) => {
 });
 
 test("code roots come from .claude/template.json", (t) => {
-  const root = project(t, { ...SPRINT, ".claude/template.json": JSON.stringify({ codeRoots: ["app/src/"] }) });
+  const root = realpathSync(project(t, { ...SPRINT, ".claude/template.json": JSON.stringify({ codeRoots: ["app/src/"] }) }));
   record(root, "src/a.js");
   assert.equal(stop(root).status, 0, "src/ is not a code root here");
-  record(root, "C:\\work\\app\\src\\b.ts");
+  record(root, join(root, "app", "src", "b.ts"));
   assert.equal(stop(root).status, 2);
+});
+
+test("a sprint file outside the project does not count as this project's log", (t) => {
+  const root = realpathSync(project(t, SPRINT));
+  record(root, "src/a.js");
+  record(root, join(dirname(root), "other", "tasks", "sprints", "sprint-01.md"));
+  record(root, "../other/tasks/sprints/sprint-01.md");
+  assert.equal(stop(root).status, 2);
+});
+
+test("code edited outside the project is not this project's code", (t) => {
+  const root = realpathSync(project(t, SPRINT));
+  record(root, join(dirname(root), "other", "src", "a.js"));
+  record(root, "../other/src/b.js");
+  assert.equal(stop(root).status, 0);
+});
+
+test("a project can word the guidance for each case in .claude/template.json", (t) => {
+  const messages = { missing: "Log it in the one open sprint.", noSprint: "Promote a planned sprint first." };
+  const config = { ".claude/template.json": JSON.stringify({ messages }) };
+
+  const withSprint = project(t, { ...SPRINT, ...config });
+  record(withSprint, "src/a.js");
+  const open = stop(withSprint).stderr;
+  assert.match(open, /Log it in the one open sprint\./);
+  assert.doesNotMatch(open, /lowest-numbered/);
+  assert.match(open, /SPRINT LOG MISSING/);
+  assert.match(open, /shell append/);
+  assert.match(open, /src\/a\.js/);
+
+  const without = project(t, { "tasks/sprints/.gitkeep": "", ...config });
+  record(without, "src/a.js");
+  assert.match(stop(without).stderr, /Promote a planned sprint first\./);
 });
 
 test("build output and planned sprints do not count", (t) => {
