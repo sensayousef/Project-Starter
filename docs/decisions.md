@@ -25,3 +25,9 @@
 **Decision:** Vendor 10 core skills at pinned commits. List reviewed stack packs in `skills/catalog.json` and install them with `npx skills@1.10.1` at pinned commits. Index everything else for search only. Sonnet main model with Opus advisor. HTML answer pages always on, with Read Aloud kept last.  
 **Alternatives:** Vendor everything (bloat, stale copies, licensing); fetch everything (no offline core); own installer (the skills CLI already pins and locks).  
 **Consequences:** A new project starts with about 550 tokens of skill descriptions. Updating a skill means reviewing the new commit and editing the catalog. Installing packs needs Node 22.20+.
+
+### [2026-12-05] Two-way template sync with a public/private split
+**Context:** Projects built from the template had drifted ahead of it, and each had hand-edited the same hook, so copying files over them would break enforcement.  
+**Decision:** A manifest of template-owned files and marked `CLAUDE.md` blocks; per-project values in `.claude/template.json`; an apply script that updates only what a project never changed; a read-only scan with a decision record. Engine scripts live in this repo. The skills, project list and decisions live in the user's personal folder.  
+**Alternatives:** Copying files wholesale (destroys project changes); git subtree or a package (projects have different layouts); skills inside this public repo (would sit next to private project details).  
+**Consequences:** A new shared file must be added to the manifest. Nothing project-specific can be committed here. A project's own changes are never merged automatically: they are shown as conflicts.

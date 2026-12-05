@@ -1,0 +1,58 @@
+{
+  "version": "2.0.0",
+  "components": {
+    "sprint-log": {
+      "description": "Hooks that require a sprint log entry after code changes",
+      "atomic": true,
+      "units": [
+        "scripts/sprint-log/record-edit.mjs",
+        "scripts/sprint-log/check-sprint-log.mjs",
+        "scripts/sprint-log/session-state.mjs",
+        "scripts/sprint-log/sprint-log.selftest.mjs"
+      ],
+      "seed": [".claude/template.json"],
+      "hooks": true,
+      "lines": { ".gitignore": [".claude/sprint-sessions/"] },
+      "blocks": ["sprint-log"]
+    },
+    "lessons": {
+      "description": "Rules learned across projects",
+      "units": ["docs/shared-lessons.md"],
+      "blocks": ["shared-lessons"]
+    },
+    "rules": {
+      "description": "Testing protocol and Read Aloud rules",
+      "blocks": ["testing-protocol", "read-aloud"]
+    },
+    "skills": {
+      "description": "Core skills and the pack selector",
+      "units": [
+        ".claude/skills/project-kickoff",
+        ".claude/skills/ponytail",
+        ".claude/skills/systematic-debugging",
+        ".claude/skills/tdd",
+        ".claude/skills/verification-before-completion",
+        ".claude/skills/research",
+        ".claude/skills/security-and-hardening",
+        ".claude/skills/ui-design",
+        ".claude/skills/caveman",
+        ".claude/skills/answer-me-with-html",
+        ["scripts/skills/lib.mjs", "scripts/skills/select.mjs", "scripts/skills/validate.mjs", "skills/catalog.json"],
+        "docs/skills.md"
+      ],
+      "lines": { ".gitattributes": [".claude/skills/** -text"] },
+      "blocks": ["skills"]
+    },
+    "models": {
+      "description": "Sonnet main model with an Opus advisor (only where the project sets neither)",
+      "settings": ["model", "advisorModel"],
+      "blocks": ["models"]
+    },
+    "html-replies": {
+      "description": "An HTML page with most answers (costs extra tokens)",
+      "requires": ["skills"],
+      "settings": ["env.AM_NO_UPDATE_CHECK"],
+      "blocks": ["reply-format"]
+    }
+  }
+}

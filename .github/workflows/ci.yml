@@ -31,7 +31,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test scripts/skills/skills.test.mjs
+      - run: node --test scripts/sprint-log/sprint-log.selftest.mjs scripts/template/template.selftest.mjs scripts/skills/skills.selftest.mjs
       - run: node scripts/skills/validate.mjs
 
   placeholder:

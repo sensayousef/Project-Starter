@@ -1,4 +1,4 @@
-// Run: node --test scripts/skills/skills.test.mjs
+// Run: node --test scripts/skills/skills.selftest.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';

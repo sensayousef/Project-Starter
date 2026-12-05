@@ -21,6 +21,9 @@
 | Sprint-log hook scripts | `scripts/sprint-log/` |
 | Skills: what's installed, packs, audit | `docs/skills.md`, `skills/catalog.json` |
 | Install or search skills | `scripts/skills/select.mjs` |
+| Apply the template to a project, or harvest improvements | `docs/template-sync.md` |
+| What changed between template versions | `template/CHANGELOG.md` |
+| Rules learned across projects | `docs/shared-lessons.md` |
 | Env variable template | `.env.example` |
 | CI pipeline | `.github/workflows/ci.yml` |
 
@@ -65,6 +68,8 @@
 | `INDEX.md` | Docs-only sub-index. Routes within `docs/`; the master map is this root `INDEX.md`. |
 | `architecture.md` | Stack table, folder structure, key patterns, external services. |
 | `skills.md` | Skill layers and commands, review scope, HTML-page skill audit, advisor notes. |
+| `template-sync.md` | Apply and scan commands, components, statuses, public-repo rule. |
+| `shared-lessons.md` | 14 cross-project rules (template-owned). |
 | `decisions.md` | Append-only Architecture Decision Record (ADR) log. |
 
 ---
@@ -75,11 +80,29 @@
 |---|---|
 | `sprint-log/record-edit.mjs` | PostToolUse hook — records which file kinds were edited this session (observe only, never blocks). |
 | `sprint-log/check-sprint-log.mjs` | Stop hook — blocks session end if source code was edited but no sprint file was updated. |
+| `sprint-log/session-state.mjs` | One record file per edit, so parallel edits are never lost. |
+| `sprint-log/sprint-log.selftest.mjs` | Hook tests: `node --test scripts/sprint-log/sprint-log.selftest.mjs`. |
+| `template/apply.mjs` | Previews and applies the template to one project without overwriting its work. |
+| `template/scan.mjs` | Read-only scan of projects for improvements, with a decision record kept outside the repo. |
+| `template/leak-check.mjs` | Fails if private names or paths are about to enter this public repository. |
+| `template/lib.mjs` | Shared hashing, git and `CLAUDE.md` section helpers. |
+| `template/template.selftest.mjs` | Tests: `node --test scripts/template/template.selftest.mjs`. |
 | `skills/select.mjs` | Detects the stack, installs matching skill packs at pinned commits, searches the index. |
 | `skills/validate.mjs` | Checks skill format, token budgets, licenses, pinned commits and the audited bundle hash. |
 | `skills/build-index.mjs` | Rebuilds `skills/index.tsv` from the listed repositories. |
 | `skills/lib.mjs` | Shared catalog, frontmatter and index helpers. |
-| `skills/skills.test.mjs` | Tests: `node --test scripts/skills/skills.test.mjs`. |
+| `skills/skills.selftest.mjs` | Tests: `node --test scripts/skills/skills.selftest.mjs`. |
+
+---
+
+## `template/` — what projects receive
+
+| File | What's inside |
+|---|---|
+| `manifest.json` | Template version and the components a project can receive. |
+| `CHANGELOG.md` | What changed in each version. |
+
+`.claude/template.json` holds this repo's own hook settings (code folders).
 
 ---
 

@@ -1,0 +1,4 @@
+{
+  "codeRoots": ["src/", "frontend/", "backend/", "mobile/", "app/"],
+  "ignorePaths": ["node_modules/", "/target/", "/dist/"]
+}

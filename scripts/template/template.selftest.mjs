@@ -1,0 +1,225 @@
+// Run: node --test scripts/template/template.selftest.mjs
+// Builds a small throwaway template and project repos; never touches real projects.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { plan, apply, detectCodeRoots } from './apply.mjs';
+import { scan, record } from './scan.mjs';
+import { findLeaks } from './leak-check.mjs';
+import { loadManifest, ROOT } from './lib.mjs';
+
+const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.test', '-c', 'core.autocrlf=false', ...args], { cwd, stdio: 'pipe' });
+const write = (root, files) => {
+  for (const [path, content] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), content);
+  }
+};
+const read = (root, path) => readFileSync(join(root, path), 'utf8');
+
+function repo(t, files, message = 'init') {
+  const root = mkdtempSync(join(tmpdir(), 'tpl-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  git(root, 'init', '-q');
+  write(root, files);
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '--allow-empty', '-m', message);
+  return root;
+}
+
+const block = (id, heading, body) => `<!-- template:begin ${id} -->\n## ${heading}\n${body}\n<!-- template:end ${id} -->\n`;
+const OLD_HOOK = 'const CODE_ROOTS = ["src/", "app/"];\n// old\n';
+const NEW_HOOK = 'import "./state.mjs";\n// new\n';
+const HOOK_CMD = 'node "scripts/sprint-log/record.mjs"';
+const settings = (extra = {}) => JSON.stringify({ model: 'sonnet', hooks: { PostToolUse: [{ matcher: 'Write', hooks: [{ type: 'command', command: HOOK_CMD }] }] }, ...extra }, null, 2);
+const MANIFEST = {
+  version: '2.0.0',
+  components: {
+    'sprint-log': {
+      atomic: true, units: ['scripts/sprint-log/record.mjs', 'scripts/sprint-log/state.mjs'], seed: ['.claude/template.json'], hooks: true,
+      lines: { '.gitignore': ['.claude/sprint-sessions/'] }, blocks: ['sprint-log'],
+    },
+    lessons: { units: ['docs/shared-lessons.md'], blocks: ['shared-lessons'] },
+    models: { settings: ['model'] },
+  },
+};
+
+function template(t) {
+  const root = repo(t, {
+    'scripts/sprint-log/record.mjs': OLD_HOOK,
+    'CLAUDE.md': '# CLAUDE.md\n\n## Sprint Rule\nold wording\n',
+  });
+  write(root, {
+    'template/manifest.json': JSON.stringify(MANIFEST),
+    'scripts/sprint-log/record.mjs': NEW_HOOK,
+    'scripts/sprint-log/state.mjs': '// state\n',
+    'docs/shared-lessons.md': '# Shared\n',
+    '.claude/settings.json': settings(),
+    '.claude/template.json': '{"codeRoots":["src/"],"ignorePaths":["/dist/"]}\n',
+    'CLAUDE.md': `# CLAUDE.md\n\n${block('sprint-log', 'Sprint Rule', 'new wording')}\n${block('shared-lessons', 'Shared Lessons', 'read them')}`,
+  });
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'v2');
+  return root;
+}
+const oldProject = (t, extra = {}) => repo(t, {
+  'scripts/sprint-log/record.mjs': OLD_HOOK,
+  'CLAUDE.md': '# CLAUDE.md\n\n## Sprint Rule\nold wording\n\n## My Own Section\nkeep me\n',
+  '.claude/settings.json': JSON.stringify({ model: 'opus', hooks: { Stop: [{ hooks: [{ type: 'command', command: 'node mine.js' }] }] } }),
+  ...extra,
+});
+const byKey = (items) => Object.fromEntries(items.map((i) => [i.key, i.status]));
+const ALL = ['sprint-log', 'lessons', 'models'];
+
+test('a preview writes nothing', (t) => {
+  const target = oldProject(t);
+  const items = plan({ templateRoot: template(t), target, components: ALL });
+  assert.equal(byKey(items)['scripts/sprint-log/record.mjs'], 'update');
+  assert.equal(read(target, 'scripts/sprint-log/record.mjs'), OLD_HOOK);
+  assert.equal(execFileSync('git', ['status', '--porcelain'], { cwd: target, encoding: 'utf8' }), '');
+});
+
+test('updates untouched files and sections, keeps everything the project owns', (t) => {
+  const target = oldProject(t);
+  apply({ templateRoot: template(t), target, components: ALL });
+  assert.equal(read(target, 'scripts/sprint-log/record.mjs'), NEW_HOOK);
+  assert.equal(read(target, 'docs/shared-lessons.md'), '# Shared\n');
+  const claude = read(target, 'CLAUDE.md');
+  assert.match(claude, /template:begin sprint-log -->\n## Sprint Rule\nnew wording/);
+  assert.doesNotMatch(claude, /old wording/);
+  assert.match(claude, /## My Own Section\nkeep me/);
+  assert.match(claude, /## Shared Lessons\nread them/);
+  const s = JSON.parse(read(target, '.claude/settings.json'));
+  assert.equal(s.model, 'opus', 'an existing setting is never replaced');
+  assert.equal(s.hooks.Stop[0].hooks[0].command, 'node mine.js');
+  assert.equal(s.hooks.PostToolUse[0].hooks[0].command, HOOK_CMD);
+  assert.deepEqual(JSON.parse(read(target, '.claude/template.json')).codeRoots, ['src/', 'app/']);
+  assert.match(read(target, '.gitignore'), /\.claude\/sprint-sessions\//);
+  assert.equal(JSON.parse(read(target, '.claude/template-lock.json')).version, '2.0.0');
+});
+
+test('applying twice changes nothing the second time', (t) => {
+  const templateRoot = template(t);
+  const target = oldProject(t);
+  apply({ templateRoot, target, components: ALL });
+  git(target, 'add', '-A');
+  git(target, 'commit', '-q', '-m', 'applied');
+  const again = plan({ templateRoot, target, components: ALL });
+  assert.deepEqual(again.filter((i) => !['current', 'kept'].includes(i.status)), []);
+});
+
+test('a modified hook blocks the whole sprint-log component, not the others', (t) => {
+  const mine = `${OLD_HOOK}myOwnRule();\n`;
+  const target = oldProject(t, { 'scripts/sprint-log/record.mjs': mine });
+  const items = apply({ templateRoot: template(t), target, components: ALL });
+  const status = byKey(items);
+  assert.equal(status['scripts/sprint-log/record.mjs'], 'conflict');
+  assert.equal(status['scripts/sprint-log/state.mjs'], 'blocked');
+  assert.equal(read(target, 'scripts/sprint-log/record.mjs'), mine);
+  assert.equal(existsSync(join(target, 'scripts/sprint-log/state.mjs')), false);
+  assert.equal(existsSync(join(target, '.claude/template.json')), false);
+  assert.equal(existsSync(join(target, 'docs/shared-lessons.md')), true);
+});
+
+test('--take replaces a conflicting file', (t) => {
+  const target = oldProject(t, { 'scripts/sprint-log/record.mjs': `${OLD_HOOK}myOwnRule();\n` });
+  assert.equal(byKey(plan({ templateRoot: template(t), target, components: ['sprint-log'] }))['scripts/sprint-log/record.mjs'], 'conflict');
+  apply({ templateRoot: template(t), target, components: ['sprint-log'], take: ['scripts/sprint-log/record.mjs'] });
+  assert.equal(read(target, 'scripts/sprint-log/record.mjs'), NEW_HOOK);
+});
+
+test('uncommitted work is never overwritten without --allow-dirty', (t) => {
+  const templateRoot = template(t);
+  const target = oldProject(t);
+  write(target, { 'CLAUDE.md': '# CLAUDE.md\n\n## Sprint Rule\nold wording\n\nunsaved note\n' });
+  const status = byKey(plan({ templateRoot, target, components: ['lessons'] }));
+  assert.equal(status['block:shared-lessons'], 'blocked');
+});
+
+test('an edited section is a conflict and can be skipped or taken', (t) => {
+  const templateRoot = template(t);
+  const target = oldProject(t, { 'CLAUDE.md': '# CLAUDE.md\n\n## Sprint Rule\nour team does it differently\n' });
+  assert.equal(byKey(plan({ templateRoot, target, components: ['sprint-log'] }))['block:sprint-log'], 'conflict');
+  assert.equal(byKey(plan({ templateRoot, target, components: ['sprint-log'], skip: ['block:sprint-log'] }))['block:sprint-log'], 'skipped');
+});
+
+test('a heading that differs only by a suffix or emoji is not duplicated', (t) => {
+  const target = oldProject(t, { 'CLAUDE.md': '# CLAUDE.md\n\n## 🔊 Sprint Rule (our way)\nour own wording\n' });
+  apply({ templateRoot: template(t), target, components: ['sprint-log'] });
+  assert.equal(read(target, 'CLAUDE.md').match(/Sprint Rule/g).length, 1);
+});
+
+test('a hook edited only to name its code folders still updates', (t) => {
+  const mine = '// our folders\nconst CODE_ROOTS = ["app/src/"];\n// old\n';
+  const target = oldProject(t, { 'scripts/sprint-log/record.mjs': mine });
+  const templateRoot = template(t);
+  assert.equal(byKey(plan({ templateRoot, target, components: ['sprint-log'] }))['scripts/sprint-log/record.mjs'], 'update');
+  apply({ templateRoot, target, components: ['sprint-log'] });
+  assert.deepEqual(JSON.parse(read(target, '.claude/template.json')).codeRoots, ['app/src/']);
+});
+
+test('warns when hooks change but the rule describing them is kept', (t) => {
+  const target = oldProject(t, { 'CLAUDE.md': '# CLAUDE.md\n\n## Sprint Rule\nfolders are listed in the script\n' });
+  const kept = plan({ templateRoot: template(t), target, components: ['sprint-log'] }).find((i) => i.key === 'block:sprint-log');
+  assert.equal(kept.status, 'conflict');
+  assert.match(kept.note, /\.claude\/template\.json/);
+});
+
+test('scan lists identity scripts but not identity data', (t) => {
+  const target = oldProject(t, { 'scripts/identity/who.mjs': '// who\n', 'scripts/identity.local.json': '{}' });
+  const state = mkdtempSync(join(tmpdir(), 'tpl-state-'));
+  t.after(() => rmSync(state, { recursive: true, force: true }));
+  const keys = scan({ templateRoot: template(t), projects: [{ name: 'demo', path: target }], state }).findings.map((f) => f.key);
+  assert.ok(keys.includes('scripts/identity/who.mjs'));
+  assert.ok(!keys.some((k) => k.endsWith('.local.json')));
+});
+
+test('code roots are read from both hand-edited hook styles', () => {
+  assert.deepEqual(detectCodeRoots('const CODE_ROOTS = ["app/src/", "app/src-tauri/"];'), ['app/src/', 'app/src-tauri/']);
+  assert.deepEqual(detectCodeRoots('if (p.includes("node_modules/")) return null;\nif (p.includes("app/src/") || p.includes("lib/")) return "code";'), ['app/src/', 'lib/']);
+  assert.equal(detectCodeRoots('nothing here'), null);
+});
+
+test('refuses the template itself and a folder that is not a repository root', (t) => {
+  const templateRoot = template(t);
+  assert.throws(() => plan({ templateRoot, target: templateRoot, components: ALL }), /template itself/);
+  const target = oldProject(t, { 'sub/file.txt': 'x' });
+  assert.throws(() => plan({ templateRoot, target: join(target, 'sub'), components: ALL }), /root of a git repository/);
+});
+
+test('scan finds project additions, and decisions keep them from coming back', (t) => {
+  const templateRoot = template(t);
+  const target = oldProject(t, {
+    'scripts/gate/check.mjs': '// gate\n',
+    'tasks/lessons.md': '## Active\n### [2026-01-02] Do the thing\n**Problem:** x\n**Rule:** Always do the thing.\n',
+  });
+  const state = mkdtempSync(join(tmpdir(), 'tpl-state-'));
+  t.after(() => rmSync(state, { recursive: true, force: true }));
+  const projects = [{ name: 'demo', path: target }];
+  const first = scan({ templateRoot, projects, state });
+  const kinds = first.findings.map((f) => `${f.kind}:${f.key}`);
+  for (const expected of ['hook:Stop: node mine.js', 'script:scripts/gate/check.mjs', 'section:My Own Section', 'lesson:[2026-01-02] Do the thing']) {
+    assert.ok(kinds.includes(expected), `${expected} in ${kinds}`);
+  }
+  record({ state, decisions: { '*': 'rejected' } });
+  assert.deepEqual(scan({ templateRoot, projects, state }).findings, []);
+  write(target, { 'scripts/gate/check.mjs': '// gate, improved\n' });
+  const changed = scan({ templateRoot, projects, state }).findings;
+  assert.deepEqual(changed.map((f) => f.key), ['scripts/gate/check.mjs']);
+  assert.equal(changed[0].uncommitted, true);
+});
+
+test('leak check reports private terms and passes a clean tree', (t) => {
+  const root = repo(t, { 'docs/a.md': 'Ask Alex Example about SecretProduct.\n', 'ok.md': 'generic\n' });
+  assert.deepEqual(findLeaks(root, ['secretproduct']).map((l) => l.file), ['docs/a.md']);
+  assert.deepEqual(findLeaks(root, ['nothing-like-this']), []);
+});
+
+test('the committed manifest only names files that exist', () => {
+  const manifest = loadManifest(ROOT);
+  const missing = Object.values(manifest.components).flatMap((c) => [...(c.units || []).flat(), ...(c.seed || [])]).filter((p) => !existsSync(join(ROOT, p)));
+  assert.deepEqual(missing, []);
+});

@@ -105,6 +105,10 @@ export function parseArgs(argv) {
 }
 
 function search(query) {
+  if (!existsSync(INDEX_PATH)) {
+    console.log('The search index is only in the starter template. Run this search there.');
+    return;
+  }
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
   const hits = readIndex(INDEX_PATH).filter((row) => {
     const text = `${row.name} ${row.repo} ${row.description}`.toLowerCase();
