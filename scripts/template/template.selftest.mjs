@@ -231,6 +231,22 @@ test('the skills pack ships the page skill with its update check turned off', (t
   assert.ok(keys.includes('setting:env.AM_NO_UPDATE_CHECK'));
 });
 
+test('--skip leaves an added line or setting alone', (t) => {
+  const project = oldProject(t, { '.claude/settings.json': '{}' });
+  const items = apply({ templateRoot: template(t), target: project, components: ['sprint-log', 'models'], skip: ['lines:.gitignore', 'setting:model'], allowDirty: true });
+  assert.equal(byKey(items)['lines:.gitignore'], 'skipped');
+  assert.equal(byKey(items)['setting:model'], 'skipped');
+  assert.equal(existsSync(join(project, '.gitignore')), false);
+  assert.equal(JSON.parse(read(project, '.claude/settings.json')).model, undefined);
+});
+
+test('line-ending rules name only the skill folders their component ships', () => {
+  const stray = Object.entries(loadManifest(ROOT).components).flatMap(([name, c]) => (c.lines?.['.gitattributes'] || [])
+    .filter((line) => !(c.units || []).flat().some((unit) => line === `${unit}/** -text`))
+    .map((line) => `${name}: ${line}`));
+  assert.deepEqual(stray, []);
+});
+
 test('the committed manifest only names files that exist', () => {
   const manifest = loadManifest(ROOT);
   const missing = Object.values(manifest.components).flatMap((c) => [...(c.units || []).flat(), ...(c.seed || [])]).filter((p) => !existsSync(join(ROOT, p)));

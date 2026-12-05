@@ -1,5 +1,5 @@
 {
-  "version": "2.1.0",
+  "version": "2.1.1",
   "components": {
     "sprint-log": {
       "description": "Hooks that require a sprint log entry after code changes",
@@ -41,7 +41,20 @@
         "docs/skills.md"
       ],
       "settings": ["env.AM_NO_UPDATE_CHECK"],
-      "lines": { ".gitattributes": [".claude/skills/** -text"] },
+      "lines": {
+        ".gitattributes": [
+          ".claude/skills/project-kickoff/** -text",
+          ".claude/skills/ponytail/** -text",
+          ".claude/skills/systematic-debugging/** -text",
+          ".claude/skills/tdd/** -text",
+          ".claude/skills/verification-before-completion/** -text",
+          ".claude/skills/research/** -text",
+          ".claude/skills/security-and-hardening/** -text",
+          ".claude/skills/ui-design/** -text",
+          ".claude/skills/caveman/** -text",
+          ".claude/skills/answer-me-with-html/** -text"
+        ]
+      },
       "blocks": ["skills"]
     },
     "models": {
@@ -53,7 +66,7 @@
       "description": "A one-page visual answer in place of chat tables and findings (about 2,500 tokens to load once a session, then 500 to 2,500 a page)",
       "units": [".claude/skills/answer-me-with-html"],
       "settings": ["env.AM_NO_UPDATE_CHECK"],
-      "lines": { ".gitattributes": [".claude/skills/** -text"] },
+      "lines": { ".gitattributes": [".claude/skills/answer-me-with-html/** -text"] },
       "blocks": ["reply-format"]
     }
   }

@@ -2,6 +2,12 @@
 
 Versions are set in `manifest.json`. A project records the version it received in `.claude/template-lock.json`.
 
+## 2.1.1 — 2026-12-05
+
+**Fixed**
+- `skills` and `html-replies` set line-ending handling for every folder under `.claude/skills/`, including a project's own skills. Each rule now names one shipped folder. A project that already has the broad line keeps it; remove it by hand if the project has its own skills.
+- `--skip` had no effect on added lines, settings or hooks. It now works on any key the preview prints.
+
 ## 2.1.0 — 2026-12-05
 
 **Fixed**

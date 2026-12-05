@@ -36,6 +36,8 @@ node scripts/template/apply.mjs <project> --components sprint-log --write
 
 It never commits, stashes or deletes, never replaces a setting or a hook, and only works on the root of a git repository.
 
+`--skip` takes any key the preview prints, for example `lines:.gitattributes` or `setting:model`.
+
 One exception to "never overwrite a change": a hook script that differs only in its list of code folders and its comment lines is updated, and the folders move to `.claude/template.json`.
 
 ## Scan

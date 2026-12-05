@@ -58,6 +58,21 @@
 - Test change: the old "code roots" test recorded a path outside the project and expected it to count, which was the defect, so it now records a path inside
 - Status: 42 script tests, validator and leak check pass; component preview checked on an empty repository. The new reply rule and trimmed skill are not yet exercised in a fresh session. `am.mjs` unchanged, so its viewport-height unit remains. Not pushed
 
+### 2026-12-05 — Pushed 2.1.0 and sent parts of it to two projects
+- What changed: this log only in this repo. Template `main` pushed at the user's request; CI passed
+- Why: user confirmed the push, the hook update for one project and the new page rule for another
+- Status: one project has the 2.1.0 hooks with its own message, committed and pushed. Another has the 2.1.0 page skill with its reply section rewritten in its own words (template block skipped on purpose), not committed. Open: no fresh session has exercised the new reply rule; the other projects remain on older hooks
+
+### 2026-12-05 — Page rule sent to a second project; two flaws found in 2.1.0 apply
+- What changed: this log only in this repo. A second project got the 2.1.0 page skill in a separate worktree, with its reply section rewritten in its own words; not committed
+- Why: user added that project to the page-rule choice
+- Status: open flaws, not fixed: (1) `html-replies` adds `.claude/skills/** -text`, which covers a project's own skills and would change their line-ending handling; it should name only the page skill folder; (2) `--skip` has no effect on added lines or settings, so that line had to be removed by hand
+
+### 2026-12-05 — Template 2.1.1: both flaws fixed
+- What changed: `scripts/template/apply.mjs` (`--skip` works on any previewed key), `template/manifest.json` (one line-ending rule per shipped skill folder, in `skills` and `html-replies`), two tests, `CHANGELOG.md`, `docs/template-sync.md`
+- Why: user approved the fix. The sibling `skills` component had the same over-broad rule, so it changed too
+- Status: both tests failed first, then passed; all script tests, validator and leak check pass. Projects that already have the broad rule keep it
+
 ---
 
 > When done: move this file to `tasks/archive/sprint-01-init.md`, remove from `tasks/active.md`.

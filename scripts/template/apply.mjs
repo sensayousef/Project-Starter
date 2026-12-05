@@ -174,13 +174,14 @@ function seedItems(ctx, name, definition) {
 
 function componentItems(ctx, name) {
   const definition = ctx.manifest.components[name];
+  // --skip works on any key the preview prints, whatever kind of item it is.
   const items = [
     ...(definition.units || []).flatMap((unit) => unitItems(ctx, name, unit)),
     ...seedItems(ctx, name, definition),
     ...(definition.blocks || []).map((id) => blockItem(ctx, name, id)),
     ...settingsItems(ctx, name, definition),
     ...lineItems(ctx, name, definition),
-  ];
+  ].map((i) => (ctx.skip.has(i.key) && WRITES.has(i.status) ? { ...i, status: 'skipped' } : i));
   // Hooks that call scripts must not move without those scripts.
   const held = definition.atomic && items.some((i) => ['conflict', 'blocked'].includes(i.status) && i.kind !== 'block');
   if (held) return items.map((i) => (WRITES.has(i.status) ? { ...i, status: 'blocked', note: `${name} is held back as a whole` } : i));
