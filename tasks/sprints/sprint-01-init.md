@@ -73,6 +73,17 @@
 - Why: user approved the fix. The sibling `skills` component had the same over-broad rule, so it changed too
 - Status: both tests failed first, then passed; all script tests, validator and leak check pass. Projects that already have the broad rule keep it
 
+### 2026-12-05 — Plan for trimming what sessions read at start
+- What changed: this log only in this repo; 2.1.1 pushed and CI passed
+- Why: user asked for the trim next. Old session-log entries are most of the weight in the larger projects
+- Status: plan delivered, nothing moved. Proposed: a tested script that moves all but the newest entries to `tasks/logs/`, tried on one idle project first. Waiting for the user's choices
+
+### 2026-12-05 — Log-trim tool built and tried on one project
+- What changed: `scripts/template/rotate-logs.mjs` (new), three tests in `template.selftest.mjs`, `docs/template-sync.md`, `docs/decisions.md`, `INDEX.md`, `docs/INDEX.md`
+- Why: user approved moving old entries, keeping three, with one project as the trial
+- Test note: real sprint files had a footer above the entries, a section splitting the log and damaged characters, so the tool works on bytes and moves only dated blocks. The first red run after writing it was a fixture fault (a long dash written as one byte)
+- Status: tests pass. Trial moved 22 entries with no line lost or added; that project's start load fell by about a quarter. Committed in both at the user's request, not pushed. Open: "Open:" notes inside moved entries need a human check, and the tool does not list them
+
 ---
 
 > When done: move this file to `tasks/archive/sprint-01-init.md`, remove from `tasks/active.md`.

@@ -37,3 +37,9 @@
 **Decision:** Pages only for tables, diagrams, findings, comparisons and plans with choices; the chat answer is then one line and the link. Read Aloud is unchanged. `SKILL.md` is cut to a core and the rest moved to `references/`. `html-replies` installs without the skills pack.  
 **Alternatives:** Keep upstream's file whole (easy to compare, costs several thousand tokens a session); drop pages (loses the visual summary the user wants).  
 **Consequences:** Updating from upstream now means re-trimming `SKILL.md` by hand. `am.mjs` stays byte-identical and hash-pinned.
+
+### [2026-12-05] Old session-log entries live outside the sprint files
+**Context:** Session start asks for every listed sprint file, and old log entries had grown to most of that weight, past what an assistant can read in full.  
+**Decision:** A tool moves all but the newest three dated entries to `tasks/logs/`, leaving a link. Sprint files stay open until the user closes them.  
+**Alternatives:** Ask sessions to read only the last entries (files stay huge and the rule stays unfollowable); close sprints early (only the user may).  
+**Consequences:** History is one link away instead of loaded every session. Open notes buried in old entries must be carried forward by whoever runs the trim.

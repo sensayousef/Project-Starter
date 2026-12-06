@@ -84,6 +84,7 @@
 | `sprint-log/sprint-log.selftest.mjs` | Hook tests: `node --test scripts/sprint-log/sprint-log.selftest.mjs`. |
 | `template/apply.mjs` | Previews and applies the template to one project without overwriting its work. |
 | `template/scan.mjs` | Read-only scan of projects for improvements, with a decision record kept outside the repo. |
+| `template/rotate-logs.mjs` | Moves old Session Log entries of a project into `tasks/logs/`, byte for byte, preview first. |
 | `template/leak-check.mjs` | Fails if private names or paths are about to enter this public repository. |
 | `template/lib.mjs` | Shared hashing, git and `CLAUDE.md` section helpers. |
 | `template/template.selftest.mjs` | Tests: `node --test scripts/template/template.selftest.mjs`. |
