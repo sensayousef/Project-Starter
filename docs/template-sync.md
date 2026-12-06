@@ -54,6 +54,23 @@ Reads each project without changing it and lists what is new since the last deci
 - Template-owned `CLAUDE.md` text sits between markers. Everything outside them belongs to the project.
 - Per-project values go in `.claude/template.json`, never into a shared script.
 
+## Trim sprint logs
+
+```
+node scripts/template/rotate-logs.mjs <project>                    # preview
+node scripts/template/rotate-logs.mjs <project> --keep 3 --write
+```
+
+Moves all but the newest dated Session Log entries of each sprint file into `tasks/logs/<sprint>-log.md` and leaves a link. Text is moved byte for byte, nothing is deleted or committed, and a sprint file with uncommitted work is skipped. It runs from this repository; projects receive nothing.
+
+Before moving, check:
+- No other branch holds unmerged edits to the same sprint files, or the merge will conflict.
+- No session is writing in the project.
+- A docs mirror that copies `tasks/sprints/` but not `tasks/logs/` gets the new folder added.
+- Notes marked "Open:" in the moved entries are still tracked somewhere. Carry forward any that are not.
+
+Afterwards add `tasks/logs/` to the project's folder table and index.
+
 ## Per-project hook settings
 
 `.claude/template.json` is the project's file. Apply creates it once and never rewrites it.

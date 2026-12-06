@@ -9,6 +9,7 @@ import { join, dirname } from 'node:path';
 import { plan, apply, detectCodeRoots } from './apply.mjs';
 import { scan, record } from './scan.mjs';
 import { findLeaks } from './leak-check.mjs';
+import { rotate } from './rotate-logs.mjs';
 import { loadManifest, ROOT } from './lib.mjs';
 
 const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.test', '-c', 'core.autocrlf=false', ...args], { cwd, stdio: 'pipe' });
@@ -245,6 +246,63 @@ test('line-ending rules name only the skill folders their component ships', () =
     .filter((line) => !(c.units || []).flat().some((unit) => line === `${unit}/** -text`))
     .map((line) => `${name}: ${line}`));
   assert.deepEqual(stray, []);
+});
+
+// A sprint file shaped like real ones: CRLF, footer above the entries, a fenced example,
+// a section that interrupts the log, an undated heading, and a byte that is not valid UTF-8.
+const DASH = Buffer.from('—').toString('latin1'); // the UTF-8 bytes of a long dash, as the file holds them
+const entry = (date, body) => `### ${date} ${DASH} x\r\n${body}\r\n\r\n`;
+const SPRINT_HEAD = '# Sprint 01\r\n\r\n## Tasks\r\n- [ ] open\r\n\r\n## Session Log\r\n\r\n---\r\n\r\n> When done: archive.\r\n\r\n';
+const E1 = entry('2026-01-01', '- one \x97 damaged\r\n```\r\n## not a heading\r\n### 2025-01-01 not an entry\r\n```');
+const E2 = entry('2026-01-02', '- two\r\n\r\n---\r\n\r\nstill two');
+const HANDOFF = '## Handoff\r\n\r\n### Traps\r\n- keep me\r\n\r\n';
+const E3 = entry('2026-01-03', '- three');
+const E4 = entry('2026-01-04', '- four');
+const E5 = entry('2026-01-05', '- five');
+const SPRINT = SPRINT_HEAD + E1 + E2 + HANDOFF + E3 + E4 + E5;
+const POINTER = '\r\n> Older entries: [tasks/logs/sprint-01-log.md](../logs/sprint-01-log.md)\r\n';
+const bytes = (root, path) => readFileSync(join(root, path), 'latin1');
+const sprintRepo = (t) => {
+  const root = repo(t, {});
+  mkdirSync(join(root, 'tasks', 'sprints'), { recursive: true });
+  writeFileSync(join(root, 'tasks', 'sprints', 'sprint-01.md'), SPRINT, 'latin1');
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'sprint');
+  return root;
+};
+
+test('rotating logs moves all but the newest entries, byte for byte', (t) => {
+  const root = sprintRepo(t);
+  const [result] = rotate(root, { keep: 3, write: true });
+  assert.equal(result.moved, 2);
+  assert.equal(bytes(root, 'tasks/sprints/sprint-01.md'),
+    SPRINT_HEAD.replace('## Session Log\r\n', `## Session Log\r\n${POINTER}`) + HANDOFF + E3 + E4 + E5);
+  assert.equal(bytes(root, 'tasks/logs/sprint-01-log.md'), `# sprint-01: older session log entries\r\n\r\n${E1}${E2}`);
+});
+
+test('rotating logs previews by default, repeats safely and appends later', (t) => {
+  const root = sprintRepo(t);
+  assert.equal(rotate(root, { keep: 3 })[0].moved, 2);
+  assert.equal(bytes(root, 'tasks/sprints/sprint-01.md'), SPRINT);
+  assert.equal(existsSync(join(root, 'tasks', 'logs')), false);
+
+  rotate(root, { keep: 3, write: true });
+  assert.equal(rotate(root, { keep: 3, write: true })[0].moved, 0);
+
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'rotated');
+  rotate(root, { keep: 2, write: true });
+  const log = bytes(root, 'tasks/logs/sprint-01-log.md');
+  assert.equal(log.endsWith(`${E1}${E2}${E3}`), true);
+  assert.equal(bytes(root, 'tasks/sprints/sprint-01.md').split('Older entries').length, 2);
+});
+
+test('rotating logs leaves a sprint file with uncommitted work alone', (t) => {
+  const root = sprintRepo(t);
+  writeFileSync(join(root, 'tasks', 'sprints', 'sprint-01.md'), `${SPRINT}- in progress\r\n`, 'latin1');
+  const [result] = rotate(root, { keep: 3, write: true });
+  assert.equal(result.skipped, 'has uncommitted changes');
+  assert.equal(existsSync(join(root, 'tasks', 'logs')), false);
 });
 
 test('the committed manifest only names files that exist', () => {
