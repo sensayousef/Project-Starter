@@ -2,6 +2,26 @@
 
 Versions are set in `manifest.json`. A project records the version it received in `.claude/template-lock.json`.
 
+## 3.0.0 — 2026-12-16
+
+Major because it changes how work is approved. Existing projects get it only when the `pstack` component is applied to them.
+
+**Added**
+- `pstack` component: the [pstack](https://github.com/cursor/plugins/tree/main/pstack) plugin at a reviewed commit, a bridge skill with the house rules that win over it, `deslop`, and a model file that puts Sonnet on every role with Opus as advisor.
+- `validate.mjs` fails when the plugin commit in `settings.json` is not the reviewed one in the catalog.
+- `retired` status in `apply.mjs`, for files the template no longer ships.
+- Lessons name the check that enforces them.
+
+**Changed**
+- Commits, feature branch pushes and pull requests need no approval. Merges, deploys, force-pushes to shared branches, deleting data, outside messages and spending still do.
+- A plan waits for approval only for big or hard-to-undo work.
+- The find-and-report testing protocol applies when the user asks for testing, not while building or fixing.
+- A setting the template wrote, and the project never changed, now follows the template.
+- The sprint-log hooks count edits in other worktrees of the same repository. This reverses part of 2.1.0.
+
+**Removed**
+- `ponytail`, `caveman`, `tdd`, `systematic-debugging` and `verification-before-completion`. pstack covers each of them.
+
 ## 2.1.1 — 2026-12-05
 
 **Fixed**

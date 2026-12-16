@@ -45,6 +45,18 @@ export function checkCatalog(catalog) {
   return problems;
 }
 
+// A plugin loads from its marketplace's commit, so that must be the one that was reviewed.
+export function checkPlugins(catalog, settings) {
+  return Object.entries(catalog.plugins).flatMap(([name, { marketplace, repo, commit, license }]) => {
+    const source = settings.extraKnownMarketplaces?.[marketplace]?.source;
+    return [
+      !COMMIT.test(commit) && `plugin ${name}: commit must be a full SHA`,
+      !license && `plugin ${name}: license missing`,
+      source && (source.repo !== repo || source.ref !== commit) && `plugin ${name}: settings.json loads ${source.repo}@${source.ref}, the reviewed one is ${repo}@${commit}`,
+    ].filter(Boolean);
+  });
+}
+
 function brokenLinks(name, dir, text) {
   const prose = text.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '');
   return [...prose.matchAll(/\]\(([^)\s#]+)(#[^)]*)?\)/g)]
@@ -84,7 +96,9 @@ function checkFiles(catalog) {
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const catalog = loadCatalog();
   const files = checkFiles(catalog);
-  const problems = [...checkCatalog(catalog), ...files.problems];
+  const settingsFile = join(ROOT, '.claude', 'settings.json');
+  const settings = existsSync(settingsFile) ? JSON.parse(readFileSync(settingsFile, 'utf8')) : {};
+  const problems = [...checkCatalog(catalog), ...checkPlugins(catalog, settings), ...files.problems];
   if (problems.length) {
     console.error(problems.join('\n'));
     process.exitCode = 1;

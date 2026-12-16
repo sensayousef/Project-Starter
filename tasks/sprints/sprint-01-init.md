@@ -84,6 +84,12 @@
 - Test note: real sprint files had a footer above the entries, a section splitting the log and damaged characters, so the tool works on bytes and moves only dated blocks. The first red run after writing it was a fixture fault (a long dash written as one byte)
 - Status: tests pass. Trial moved 22 entries with no line lost or added; that project's start load fell by about a quarter. Committed in both at the user's request, not pushed. Open: "Open:" notes inside moved entries need a human check, and the tool does not list them
 
+### 2026-12-16 — Plan for building the template on pstack
+- What changed: this log only
+- Why: user asked to inherit as much of `cursor/plugins` pstack (MIT, 0.15.51, commit `b80c0353503f7b2561c7174015f6761968480d27`) as possible, preferring it over our own rules, and to list the conflicts
+- Found: a project-scope plugin install pinned to that commit works (tried in a throwaway config). 59 of its 60 skills never load by themselves, and `skillOverrides` does not reach marketplace plugins, so a small bridge skill must load `poteto-mode`. `.claude/rules/` at project level can hold the model choices. `apply.mjs` keeps any setting a project already has, so a newer pin would not reach projects. The sprint-log hook ignores edits in worktrees outside the project
+- Status: plan delivered as a local page, nothing installed. Waiting on five choices: autonomy limit, models, planning gate, retiring five overlapping skills, the user's global rules. Before install: finish reading nine unread skills, the `statechart` scripts and the `watch-pr` code. Context cost not measured in a live session
+
 ---
 
 > When done: move this file to `tasks/archive/sprint-01-init.md`, remove from `tasks/active.md`.

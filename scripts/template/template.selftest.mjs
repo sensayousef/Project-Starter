@@ -228,7 +228,7 @@ test('the page component installs on its own, without the skills pack', (t) => {
   assert.ok(keys.includes('.claude/skills/answer-me-with-html/SKILL.md'));
   assert.ok(keys.includes('block:reply-format'));
   assert.ok(keys.includes('lines:.gitattributes'));
-  assert.deepEqual(keys.filter((k) => k.includes('ponytail') || k === 'block:skills'), []);
+  assert.deepEqual(keys.filter((k) => k.includes('project-kickoff') || k === 'block:skills'), []);
 });
 
 test('the skills pack ships the page skill with its update check turned off', (t) => {
