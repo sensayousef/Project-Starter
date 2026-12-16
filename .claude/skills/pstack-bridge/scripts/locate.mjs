@@ -21,16 +21,22 @@ export function locate(configDir, pin) {
   return copies.length ? { status: 'other', root: copies[0].installPath, commit: copies[0].gitCommitSha } : { status: 'missing' };
 }
 
-const INSTALL = `claude plugin install ${PLUGIN} --scope project`;
+// Claude Code registers a project's marketplace by itself only in a terminal session in a
+// trusted folder, so both commands are given. Running them twice does no harm.
+const commands = ({ repo, ref }, action) => [
+  `claude plugin marketplace add ${repo}#${ref} --scope project`,
+  `claude plugin ${action} ${PLUGIN} --scope project`,
+].join('\n');
 
 function main() {
-  const pin = readJson(SETTINGS).extraKnownMarketplaces?.['cursor-plugins']?.source?.ref;
+  const source = readJson(SETTINGS).extraKnownMarketplaces?.['cursor-plugins']?.source || {};
+  const pin = source.ref;
   const found = locate(process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude'), pin);
   if (found.status === 'missing') {
-    console.log(`NOT INSTALLED. Tell the user once to run: ${INSTALL}\nUntil then follow the house rules in this skill without pstack.`);
+    console.log(`NOT INSTALLED. Run these once from the project root, then start a new session or type /reload-plugins:\n${commands(source, 'install')}\nUntil then follow the house rules in this skill without pstack.`);
     return;
   }
-  if (found.status === 'other') console.log(`WARNING: installed commit ${found.commit} is not the reviewed one (${pin}). Tell the user once to run: claude plugin update ${PLUGIN}`);
+  if (found.status === 'other') console.log(`WARNING: installed commit ${found.commit} is not the reviewed one. Run these from the project root, then start a new session:\n${commands(source, 'update')}`);
   console.log(`pstack: ${found.root}\nread next: ${join(found.root, ...ENTRY)}`);
 }
 
