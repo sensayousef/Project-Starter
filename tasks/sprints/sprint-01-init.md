@@ -93,9 +93,9 @@
 ### 2026-12-16 — Template 3.0.0: built on pstack
 - What changed: `.claude/settings.json` (plugin pin, session-start hook), `.claude/skills/pstack-bridge/` and `deslop/` (new), `.claude/rules/pstack-models.md` (new), five skills removed, `CLAUDE.md`, `AGENTS.md`, `INDEX.md`, `docs/`, `skills/catalog.json`, `template/`, `scripts/template/apply.mjs`, `scripts/sprint-log/`, `scripts/skills/validate.mjs` and `select.mjs`, tests
 - Why: the user's answers. Full pstack autonomy; Sonnet leads and asks Opus through the advisor; plans wait only for big work; retire all five skills; project rules win over the global ones
-- Proof: 59 script tests pass (the new ones failed first), validator and leak check pass. Three live Sonnet runs in a scratch project. The first ignored the bridge and did not commit, so a session-start hook now names the files. With it, a small bug was fixed test-first, committed and pushed without the advisor, and a crash-safe queue called the advisor twice. Applying to a project on the old template deleted nothing
+- Proof: 61 script tests pass (the new ones failed first), validator and leak check pass. Five live Sonnet runs in a scratch project. The first ignored the bridge and did not commit, so a session-start hook now names the files. With it, a small bug was fixed test-first, committed and pushed without the advisor, and a crash-safe queue called the advisor twice. A pstack agent started without a model ran on Opus, so a hook now refuses that; the repeat ran on Sonnet only. Applying to a project on the old template deleted nothing
 - Found while testing: Claude Code does not add a project's marketplace by itself outside a trusted terminal session, so each clone needs two setup commands (`docs/skills.md`)
-- Status: on branch `feat/pstack-framework`, not merged. Not tested: pstack's subagents, opening a pull request on GitHub (the scratch remote was local), Cursor and Codex. No existing project has been changed
+- Status: on branch `feat/pstack-framework`, not merged. Not tested: a trusted terminal session (all runs were `claude -p`), panels and long autonomous runs, Cursor and Codex. Each clone, this one included, still needs the two setup commands. No existing project has been changed
 
 ---
 

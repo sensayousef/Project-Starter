@@ -53,12 +53,16 @@ Then start a new session. Claude Code adds the marketplace by itself only in a t
 | Small bug, before the hook | Fixed, but pstack not opened and nothing committed | $0.30 |
 | Small bug, with the hook | Failing test first, fix, commit, branch pushed. Advisor not called | $0.35 |
 | Crash-safe job queue on disk | Advisor called twice. The second call found a real race, which was fixed. Committed and pushed | $2.33, of which Opus $1.10 |
+| Trivial read handed to a pstack agent, no model given | The agent ran on Opus, because pstack's agent file names it | $0.81, of which Opus $0.56 |
+| The same, with the model rule and hook | The agent ran on Sonnet | $0.47 |
 
-So the advisor is not free: two calls were just under half the cost of the larger task.
+So the advisor is not free: two calls were just under half the cost of the larger task. The fourth run is why `require-model.mjs` refuses a pstack agent started without a model.
+
+Not tested live: a session in a trusted terminal folder (all runs were `claude -p`), the hook's refusal (its unit test covers it), a pull request on GitHub, panels and long autonomous runs, Cursor and Codex.
 
 ### Audit (commit `b80c0353`, version 0.15.51)
 
-**Verdict:** no malicious behavior found. The plugin has no hooks and no MCP servers, so it runs nothing by itself.
+**Verdict:** no malicious behavior found. The plugin has no hooks and no MCP servers, so it runs nothing by itself. The two hooks named here are this template's own.
 
 | It can | When |
 |---|---|
