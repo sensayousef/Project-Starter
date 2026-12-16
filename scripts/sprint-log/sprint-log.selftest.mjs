@@ -2,7 +2,7 @@
 // Runs the real hook scripts in a throwaway project folder.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
@@ -23,8 +23,23 @@ function project(t, files = {}) {
 }
 const SPRINT = { "tasks/sprints/sprint-01-init.md": "# Sprint\n" };
 const edit = (file) => JSON.stringify({ session_id: "s1", tool_input: { file_path: file } });
-const record = (root, file) => spawnSync(process.execPath, [RECORD], { cwd: root, input: edit(file), encoding: "utf8" });
-const stop = (root, extra = {}) => spawnSync(process.execPath, [CHECK], { cwd: root, input: JSON.stringify({ session_id: "s1", ...extra }), encoding: "utf8" });
+// Claude Code sets CLAUDE_PROJECT_DIR; drop the one this test run may itself have inherited.
+const { CLAUDE_PROJECT_DIR: _inherited, ...ENV } = process.env;
+const record = (root, file, env = {}) => spawnSync(process.execPath, [RECORD], { cwd: root, env: { ...ENV, ...env }, input: edit(file), encoding: "utf8" });
+const stop = (root, extra = {}) => spawnSync(process.execPath, [CHECK], { cwd: root, env: ENV, input: JSON.stringify({ session_id: "s1", ...extra }), encoding: "utf8" });
+
+// A repository with a second worktree beside it, the way parallel agents work.
+function withWorktree(t) {
+  const root = realpathSync(project(t, { "main/tasks/sprints/sprint-01-init.md": "# Sprint\n" }));
+  const main = join(root, "main");
+  const tree = join(root, "tree");
+  const git = (...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.test", ...args], { cwd: main, stdio: "pipe" });
+  git("init", "-q");
+  git("add", "-A");
+  git("commit", "-q", "-m", "init");
+  git("worktree", "add", "-q", tree);
+  return { root, main, tree };
+}
 
 test("blocks the stop when code was edited without a sprint entry", (t) => {
   const root = project(t, SPRINT);
@@ -47,7 +62,7 @@ test("parallel edits are all recorded", async (t) => {
   const root = project(t, SPRINT);
   const files = Array.from({ length: 40 }, (_, i) => `src/f${i}.js`);
   await Promise.all(files.map((file) => new Promise((done, fail) => {
-    const child = spawn(process.execPath, [RECORD], { cwd: root, stdio: ["pipe", "ignore", "ignore"] });
+    const child = spawn(process.execPath, [RECORD], { cwd: root, env: ENV, stdio: ["pipe", "ignore", "ignore"] });
     child.on("error", fail);
     child.on("close", done);
     child.stdin.end(edit(file));
@@ -78,6 +93,40 @@ test("code edited outside the project is not this project's code", (t) => {
   record(root, join(dirname(root), "other", "src", "a.js"));
   record(root, "../other/src/b.js");
   assert.equal(stop(root).status, 0);
+});
+
+test("code edited in another worktree of the same repository counts", (t) => {
+  const { main, tree } = withWorktree(t);
+  record(main, join(tree, "docs", "notes.md"));
+  assert.equal(stop(main).status, 0, "only code counts there too");
+  record(main, join(tree, "src", "a.js"));
+  assert.equal(stop(main).status, 2);
+  record(main, join(tree, "tasks", "sprints", "sprint-01-init.md"));
+  assert.equal(stop(main).status, 0);
+});
+
+test("a hook running inside a worktree reports to the session's project", (t) => {
+  const { main, tree } = withWorktree(t);
+  record(tree, join(tree, "src", "a.js"), { CLAUDE_PROJECT_DIR: main });
+  assert.equal(existsSync(join(tree, ".claude")), false);
+  assert.equal(stop(main).status, 2);
+});
+
+test("another repository next to this one is still not this project", (t) => {
+  const { root, main } = withWorktree(t);
+  const other = join(root, "other");
+  mkdirSync(other);
+  execFileSync("git", ["init", "-q"], { cwd: other });
+  record(main, join(other, "src", "a.js"));
+  assert.equal(stop(main).status, 0);
+});
+
+test("a sibling project in the same repository is not this project", (t) => {
+  const { main } = withWorktree(t);
+  const app = join(main, "packages", "one");
+  mkdirSync(join(app, "tasks", "sprints"), { recursive: true });
+  record(app, join(main, "packages", "two", "src", "a.js"));
+  assert.equal(stop(app).status, 0);
 });
 
 test("a project can word the guidance for each case in .claude/template.json", (t) => {

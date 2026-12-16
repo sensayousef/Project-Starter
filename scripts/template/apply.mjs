@@ -119,6 +119,8 @@ function readSettings(root) {
   return text === null ? {} : JSON.parse(text);
 }
 
+// Records the value as written, so a later run can tell "ours, untouched" from "theirs".
+const settingHash = (value) => hash(JSON.stringify(value));
 const getPath = (object, path) => path.split('.').reduce((o, k) => o?.[k], object);
 const setPath = (object, [head, ...rest], value) => ({ ...object, [head]: rest.length ? setPath(object[head] || {}, rest, value) : value });
 
@@ -135,12 +137,15 @@ function settingsItems(ctx, name, definition) {
   const mine = readSettings(ctx.target);
   const theirs = readSettings(ctx.templateRoot);
   const dirty = !ctx.allowDirty && existsSync(join(ctx.target, SETTINGS)) && isDirty(ctx.target, SETTINGS);
-  const finish = (item) => (item.status === 'add' && dirty ? { ...item, status: 'blocked', note: `${SETTINGS} has uncommitted changes` } : item);
+  const finish = (item) => (WRITES.has(item.status) && dirty ? { ...item, status: 'blocked', note: `${SETTINGS} has uncommitted changes` } : item);
   const keys = (definition.settings || []).map((path) => {
     const value = getPath(theirs, path);
     const current = getPath(mine, path);
-    const status = value === undefined || current === value ? 'current' : current === undefined ? 'add' : 'kept';
-    return { component: name, kind: 'setting', key: `setting:${path}`, path, value, status, note: status === 'kept' ? `project keeps ${current}` : '' };
+    const untouched = current !== undefined && ctx.lock.settings?.[path] === settingHash(current);
+    let status = untouched ? 'update' : 'kept';
+    if (value === undefined || current === value) status = 'current';
+    else if (current === undefined) status = 'add';
+    return { component: name, kind: 'setting', key: `setting:${path}`, path, value, status, note: { kept: `project keeps ${current}`, update: `${current} becomes ${value}` }[status] || '' };
   });
   const hooks = (definition.hooks ? componentHooks(ctx, definition) : []).map(({ event, matcher, hook }) => {
     const has = (mine.hooks?.[event] || []).some((g) => g.hooks.some((h) => h.command === hook.command));
@@ -172,6 +177,12 @@ function seedItems(ctx, name, definition) {
   });
 }
 
+// Paths the template used to ship. Removing them is the project's call, so this only says so.
+function retiredItems(ctx, name, definition) {
+  return Object.entries(definition.retired || {}).filter(([path]) => existsSync(join(ctx.target, path)))
+    .map(([path, replacement]) => ({ component: name, kind: 'retired', key: path, status: 'retired', note: `replaced by ${replacement}; remove it by hand` }));
+}
+
 function componentItems(ctx, name) {
   const definition = ctx.manifest.components[name];
   // --skip works on any key the preview prints, whatever kind of item it is.
@@ -181,6 +192,7 @@ function componentItems(ctx, name) {
     ...(definition.blocks || []).map((id) => blockItem(ctx, name, id)),
     ...settingsItems(ctx, name, definition),
     ...lineItems(ctx, name, definition),
+    ...retiredItems(ctx, name, definition),
   ].map((i) => (ctx.skip.has(i.key) && WRITES.has(i.status) ? { ...i, status: 'skipped' } : i));
   // Hooks that call scripts must not move without those scripts.
   const held = definition.atomic && items.some((i) => ['conflict', 'blocked'].includes(i.status) && i.kind !== 'block');
@@ -246,12 +258,14 @@ function writeLock(ctx, items) {
   const done = items.filter((i) => i.status === 'current' || WRITES.has(i.status));
   const files = Object.fromEntries(done.filter((i) => i.kind === 'file').map((i) => [i.key, hash(readFileSync(join(ctx.templateRoot, i.key)))]));
   const blocks = Object.fromEntries(done.filter((i) => i.kind === 'block').map((i) => [i.id, hash(templateBlock(ctx, i.id))]));
+  const settings = Object.fromEntries(items.filter((i) => i.kind === 'setting' && WRITES.has(i.status)).map((i) => [i.path, settingHash(i.value)]));
   const lock = {
     version: ctx.manifest.version,
     commit: git(ctx.templateRoot, 'rev-parse', 'HEAD')?.trim() || null,
     components: [...new Set([...(ctx.lock.components || []), ...ctx.names])].sort(),
     files: { ...ctx.lock.files, ...files },
     blocks: { ...ctx.lock.blocks, ...blocks },
+    settings: { ...ctx.lock.settings, ...settings },
   };
   const text = `${JSON.stringify(lock, null, 2)}\n`;
   if (lf(readText(join(ctx.target, LOCK)) || '') !== text) put(ctx, LOCK, text);

@@ -45,6 +45,10 @@ const MANIFEST = {
     },
     lessons: { units: ['docs/shared-lessons.md'], blocks: ['shared-lessons'] },
     models: { settings: ['model'] },
+    plugin: {
+      settings: ['extraKnownMarketplaces.shop.source.ref', 'enabledPlugins.tool@shop'],
+      retired: { '.claude/skills/old': 'the tool plugin' },
+    },
   },
 };
 
@@ -241,6 +245,55 @@ test('--skip leaves an added line or setting alone', (t) => {
   assert.equal(JSON.parse(read(project, '.claude/settings.json')).model, undefined);
 });
 
+const PLUGIN = (ref) => ({ extraKnownMarketplaces: { shop: { source: { source: 'github', ref } } }, enabledPlugins: { 'tool@shop': true } });
+const commitAll = (root, message) => { git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', message); };
+const pluginTemplate = (t) => {
+  const templateRoot = template(t);
+  write(templateRoot, { '.claude/settings.json': settings(PLUGIN('v1')) });
+  commitAll(templateRoot, 'plugin');
+  return templateRoot;
+};
+const settingsOf = (root) => JSON.parse(read(root, '.claude/settings.json'));
+
+test('a setting the template wrote follows the template, beside the project\'s own entries', (t) => {
+  const templateRoot = pluginTemplate(t);
+  const target = oldProject(t, { '.claude/settings.json': JSON.stringify({ extraKnownMarketplaces: { mine: { source: { source: 'github' } } }, enabledPlugins: { 'a@mine': false } }) });
+  apply({ templateRoot, target, components: ['plugin'] });
+  commitAll(target, 'applied');
+
+  write(templateRoot, { '.claude/settings.json': settings(PLUGIN('v2')) });
+  assert.equal(byKey(plan({ templateRoot, target, components: ['plugin'] }))['setting:extraKnownMarketplaces.shop.source.ref'], 'update');
+  apply({ templateRoot, target, components: ['plugin'] });
+  const after = settingsOf(target);
+  assert.equal(after.extraKnownMarketplaces.shop.source.ref, 'v2');
+  assert.deepEqual(after.extraKnownMarketplaces.mine, { source: { source: 'github' } });
+  assert.deepEqual(after.enabledPlugins, { 'a@mine': false, 'tool@shop': true });
+});
+
+test('a setting the project changed or chose itself is kept', (t) => {
+  const templateRoot = pluginTemplate(t);
+  const target = oldProject(t, { '.claude/settings.json': JSON.stringify({ model: 'sonnet' }) });
+  apply({ templateRoot, target, components: ['plugin', 'models'] });
+  write(target, { '.claude/settings.json': JSON.stringify({ ...settingsOf(target), enabledPlugins: { 'tool@shop': false } }) });
+  commitAll(target, 'plugin switched off');
+
+  write(templateRoot, { '.claude/settings.json': settings({ ...PLUGIN('v1'), model: 'other' }) });
+  const status = byKey(plan({ templateRoot, target, components: ['plugin', 'models'] }));
+  assert.equal(status['setting:enabledPlugins.tool@shop'], 'kept');
+  assert.equal(status['setting:model'], 'kept', 'same value as the template, but the project chose it');
+});
+
+test('a retired path is reported and never deleted', (t) => {
+  const templateRoot = pluginTemplate(t);
+  const target = oldProject(t, { '.claude/skills/old/SKILL.md': 'old\n' });
+  const item = apply({ templateRoot, target, components: ['plugin'] }).find((i) => i.key === '.claude/skills/old');
+  assert.equal(item.status, 'retired');
+  assert.match(item.note, /the tool plugin/);
+  assert.equal(read(target, '.claude/skills/old/SKILL.md'), 'old\n');
+  const without = plan({ templateRoot, target: oldProject(t), components: ['plugin'] });
+  assert.equal(without.some((i) => i.status === 'retired'), false);
+});
+
 test('line-ending rules name only the skill folders their component ships', () => {
   const stray = Object.entries(loadManifest(ROOT).components).flatMap(([name, c]) => (c.lines?.['.gitattributes'] || [])
     .filter((line) => !(c.units || []).flat().some((unit) => line === `${unit}/** -text`))
@@ -303,6 +356,11 @@ test('rotating logs leaves a sprint file with uncommitted work alone', (t) => {
   const [result] = rotate(root, { keep: 3, write: true });
   assert.equal(result.skipped, 'has uncommitted changes');
   assert.equal(existsSync(join(root, 'tasks', 'logs')), false);
+});
+
+test('nothing the manifest retires is still shipped', () => {
+  const stale = Object.values(loadManifest(ROOT).components).flatMap((c) => Object.keys(c.retired || {})).filter((p) => existsSync(join(ROOT, p)));
+  assert.deepEqual(stale, []);
 });
 
 test('the committed manifest only names files that exist', () => {
