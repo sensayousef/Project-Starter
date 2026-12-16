@@ -76,11 +76,10 @@ export function buildCommands(catalog, packs, agents) {
     '--skill', ...new Set(wanted.filter((w) => w.source === source).map((w) => w.skill)),
     ...agentArgs(agents), '--copy', '-y',
   ]);
-  // Claude Code already has the core skills in the repo; other assistants get copies of them,
-  // except the pstack bridge and its helper, which only work in Claude Code.
+  // Claude Code already has the core skills in the repo; other assistants get copies of them.
   const others = agents.filter((a) => a !== CLAUDE);
   const core = others.length
-    ? [['add', './.claude/skills', '--skill', ...catalog.core.filter((c) => !c.component).map((c) => c.name), ...agentArgs(others), '--copy', '-y']]
+    ? [['add', './.claude/skills', '--skill', ...catalog.core.map((c) => c.name), ...agentArgs(others), '--copy', '-y']]
     : [];
   return [...core, ...fetched];
 }

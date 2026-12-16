@@ -6,14 +6,6 @@ For the full project rules — session start, sprint workflow, folder ownership,
 
 Also read [docs/shared-lessons.md](docs/shared-lessons.md) at session start.
 
-## How engineering work runs
-
-This project works the pstack way, with its own rules on top. The section "How Engineering Work Runs" in [CLAUDE.md](CLAUDE.md#how-engineering-work-runs-pstack) says who wins, what needs no approval and what always does. The detail is in [the bridge skill](.claude/skills/pstack-bridge/SKILL.md).
-
-- **Claude Code:** the plugin is set in `.claude/settings.json` at a reviewed commit.
-- **Cursor:** run `/add-plugin pstack`, then `/setup-pstack`. Cursor installs the current version, not the reviewed commit, and uses its own model names, so the Sonnet and Opus rules do not carry over.
-- **Others, such as Codex:** pstack ships no plugin for them. Follow the house rules in the bridge skill.
-
 ## Skills and replies
 
 Skills are in `.claude/skills/` (catalog and setup: [docs/skills.md](docs/skills.md)). For assistants other than Claude Code, `node scripts/skills/select.mjs --agent codex,cursor --install` copies them to the folder those tools read. The Sonnet main model and Opus advisor settings apply to Claude Code only.

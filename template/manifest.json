@@ -1,5 +1,5 @@
 {
-  "version": "3.0.0",
+  "version": "2.1.1",
   "components": {
     "sprint-log": {
       "description": "Hooks that require a sprint log entry after code changes",
@@ -15,35 +15,6 @@
       "lines": { ".gitignore": [".claude/sprint-sessions/"] },
       "blocks": ["sprint-log"]
     },
-    "pstack": {
-      "description": "pstack as the way of working: the plugin at a reviewed commit, the house rules on top of it, and Sonnet for every role (changes how work is approved: commits, pushes and pull requests no longer wait; about 1,200 tokens a session, then 4,000 once engineering work starts)",
-      "units": [
-        ".claude/skills/pstack-bridge",
-        ".claude/skills/deslop",
-        ".claude/rules/pstack-models.md"
-      ],
-      "hooks": true,
-      "settings": [
-        "extraKnownMarketplaces.cursor-plugins.source.source",
-        "extraKnownMarketplaces.cursor-plugins.source.repo",
-        "extraKnownMarketplaces.cursor-plugins.source.ref",
-        "enabledPlugins.pstack@cursor-plugins"
-      ],
-      "lines": {
-        ".gitattributes": [
-          ".claude/skills/pstack-bridge/** -text",
-          ".claude/skills/deslop/** -text"
-        ]
-      },
-      "blocks": ["pstack"],
-      "retired": {
-        ".claude/skills/ponytail": "pstack's laziness principles",
-        ".claude/skills/caveman": "pstack's unslop",
-        ".claude/skills/tdd": "pstack's tdd",
-        ".claude/skills/systematic-debugging": "pstack's bug fix playbook",
-        ".claude/skills/verification-before-completion": "pstack's prove-it-works principle"
-      }
-    },
     "lessons": {
       "description": "Rules learned across projects",
       "units": ["docs/shared-lessons.md"],
@@ -57,9 +28,14 @@
       "description": "Core skills and the pack selector",
       "units": [
         ".claude/skills/project-kickoff",
+        ".claude/skills/ponytail",
+        ".claude/skills/systematic-debugging",
+        ".claude/skills/tdd",
+        ".claude/skills/verification-before-completion",
         ".claude/skills/research",
         ".claude/skills/security-and-hardening",
         ".claude/skills/ui-design",
+        ".claude/skills/caveman",
         ".claude/skills/answer-me-with-html",
         ["scripts/skills/lib.mjs", "scripts/skills/select.mjs", "scripts/skills/validate.mjs", "skills/catalog.json"],
         "docs/skills.md"
@@ -68,9 +44,14 @@
       "lines": {
         ".gitattributes": [
           ".claude/skills/project-kickoff/** -text",
+          ".claude/skills/ponytail/** -text",
+          ".claude/skills/systematic-debugging/** -text",
+          ".claude/skills/tdd/** -text",
+          ".claude/skills/verification-before-completion/** -text",
           ".claude/skills/research/** -text",
           ".claude/skills/security-and-hardening/** -text",
           ".claude/skills/ui-design/** -text",
+          ".claude/skills/caveman/** -text",
           ".claude/skills/answer-me-with-html/** -text"
         ]
       },

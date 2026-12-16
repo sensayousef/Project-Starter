@@ -21,7 +21,6 @@ node scripts/template/apply.mjs <project> --components sprint-log --write
 | Component | Brings |
 |---|---|
 | `sprint-log` | Hooks, their tests, `.claude/template.json` |
-| `pstack` | The pstack plugin at a reviewed commit, the bridge skill, `deslop` and the model file. Changes how work is approved: commits, pushes and pull requests stop waiting |
 | `lessons` | `docs/shared-lessons.md` |
 | `rules` | Testing protocol and Read Aloud sections |
 | `skills` | Core skills and the pack selector |
@@ -34,11 +33,8 @@ node scripts/template/apply.mjs <project> --components sprint-log --write
 | `conflict` | The project changed it. Kept unless `--take` |
 | `blocked` | Uncommitted work, or part of a unit that cannot move |
 | `kept` | The project has its own setting |
-| `retired` | The template no longer ships it. Nothing is deleted: remove it by hand if you want it gone |
 
-It never commits, stashes or deletes, never replaces a hook, and only works on the root of a git repository.
-
-A setting is replaced only when the template wrote it and the project never changed it since. That is how a new pstack commit reaches a project. The record is in `.claude/template-lock.json`.
+It never commits, stashes or deletes, never replaces a setting or a hook, and only works on the root of a git repository.
 
 `--skip` takes any key the preview prints, for example `lines:.gitattributes` or `setting:model`.
 
@@ -86,4 +82,4 @@ Afterwards add `tasks/logs/` to the project's folder table and index.
 | `messages.missing` | The project's own guidance when code changed and a sprint file exists but was not updated |
 | `messages.noSprint` | The same, when there is no sprint file |
 
-A message replaces only the guidance lines. The "SPRINT LOG MISSING" header, the shell-append note and the file list stay. Files in another worktree of the same repository count, because parallel agents work there. Any other file outside the project does not.
+A message replaces only the guidance lines. The "SPRINT LOG MISSING" header, the shell-append note and the file list stay. Files outside the project never count, including separate worktrees of the same repository.
