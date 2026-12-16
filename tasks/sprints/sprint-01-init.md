@@ -84,6 +84,11 @@
 - Test note: real sprint files had a footer above the entries, a section splitting the log and damaged characters, so the tool works on bytes and moves only dated blocks. The first red run after writing it was a fixture fault (a long dash written as one byte)
 - Status: tests pass. Trial moved 22 entries with no line lost or added; that project's start load fell by about a quarter. Committed in both at the user's request, not pushed. Open: "Open:" notes inside moved entries need a human check, and the tool does not list them
 
+### 2026-12-16 — pstack taken out of main, kept on its own branch
+- What changed: the merge of pull request 1 was reverted on `main` (everything pstack added is gone from it). The log-trim tool commit was put back, since it was on local `main` before. Branches are now `main`, `develop` (same template, for ongoing work) and `feat/pstack-framework` (pstack, experimental)
+- Why: the user wanted pstack kept experimental, not in the template that new projects get. The merge went ahead because an earlier message asked for it; this reverses that
+- Status: `main` is template 2.1.1 again, tree identical to the last release plus the log-trim tool. The pstack branch is untouched. To ever land it, revert this revert first, or git will treat its changes as already merged
+
 ---
 
 > When done: move this file to `tasks/archive/sprint-01-init.md`, remove from `tasks/active.md`.
