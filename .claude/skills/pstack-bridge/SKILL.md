@@ -7,15 +7,15 @@ description: Starts every engineering task in this project. Use before building,
 
 pstack is the way of working here. Its skills are hidden from your skill list and the `Skill` tool refuses them, so open them by path.
 
-1. Run `node .claude/skills/pstack-bridge/scripts/locate.mjs` from the project root.
-2. Read the `poteto-mode` file it prints, then the Claude Code adapter that file names. Once per session is enough.
-3. Pick the playbook and follow it, with the rules below on top.
+1. Read the `poteto-mode` file named in the session start message. No message? Run `node .claude/skills/pstack-bridge/scripts/locate.mjs` from the project root.
+2. Read the Claude Code adapter that file names when you first need a subagent or a Cursor-only step.
+3. Pick the playbook and follow it, with the rules below on top. Once per session is enough for steps 1 and 2.
 
-Skip pstack for a plain question, a typo or a one-line edit. Skip its todo list, subagents and panels for any task that does not need them.
+Size the method to the task. A small fix needs the goal in a line, the root cause, a test that failed first, proof, and a commit. It needs no todo list, subagents or panels.
 
 ## House rules that win over pstack
 
-**Autonomy.** The user has given standing permission to commit, push feature branches and open ready pull requests without asking. Merge only when the user asks to land, ship or run on autopilot. Always stop and ask before a force-push to a shared branch, a deploy, deleting data, a message to anyone outside the project, or spending money.
+**Autonomy.** Finished work is committed work. When it is proven, commit it on a feature branch, push the branch and open a ready pull request. Do not ask first and do not leave it uncommitted. The user has given standing permission for this. Merge only when the user asks to land, ship or run on autopilot. Always stop and ask before a force-push to a shared branch, a deploy, deleting data, a message to anyone outside the project, or spending money.
 
 **Planning.** Show a plan and wait only for big or hard-to-undo work: several pull requests, a new architecture, stored data, or money. For everything else say the goal in one line and start.
 

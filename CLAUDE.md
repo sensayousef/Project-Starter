@@ -15,9 +15,9 @@
 
 <!-- template:begin pstack -->
 ## How Engineering Work Runs (pstack)
-- For any task that builds, fixes, refactors, debugs, reviews, investigates or ships code, load the `pstack-bridge` skill first. It opens pstack's `poteto-mode` and lists the house rules that win over it. Skip it for plain questions and one-line edits.
+- Before the first code edit or investigation of a session, however small, read the two files the session start message names: the `pstack-bridge` skill, with the house rules that win over pstack, and pstack's `poteto-mode`. Plain questions need neither.
 - **Who wins:** the user's words, then this file, then `pstack-bridge`, then pstack, then personal rules in `~/.claude/rules/`. A personal rule that asks for more ceremony does not apply here: a planner agent or planning documents before coding, tests first for every change, an 80% coverage target, a review agent after every edit.
-- **Standing permission:** commit, push feature branches and open ready pull requests without asking. Merge only when the user asks to land, ship or run on autopilot.
+- **Finished work is committed work.** When it is proven, commit it on a feature branch, push, and open a ready pull request. Do not ask first: this is standing permission. Merge only when the user asks to land, ship or run on autopilot.
 - **Always ask first:** a force-push to a shared branch, a deploy, deleting data, a message to anyone outside the project, anything that costs money.
 - **Plan and wait** only for big or hard-to-undo work: several pull requests, a new architecture, stored data, or money. Otherwise say the goal in one line and start.
 - An older rule here that asks for plan mode or approval on ordinary work gives way to this section. A rule that protects something specific still stands, such as a branch that deploys when pushed.

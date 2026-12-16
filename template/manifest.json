@@ -22,6 +22,7 @@
         ".claude/skills/deslop",
         ".claude/rules/pstack-models.md"
       ],
+      "hooks": true,
       "settings": [
         "extraKnownMarketplaces.cursor-plugins.source.source",
         "extraKnownMarketplaces.cursor-plugins.source.repo",

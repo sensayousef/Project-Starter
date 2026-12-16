@@ -125,7 +125,7 @@
 | `settings.json` | Sonnet main model + Opus advisor, the pstack plugin at a reviewed commit, permission allowlist, update check off for HTML pages, sprint-log hooks. |
 | `rules/pstack-models.md` | The model for each pstack role. Loaded every session. |
 | `skills/` | Core skills: `pstack-bridge`, `deslop`, `project-kickoff`, `research`, `security-and-hardening`, `ui-design`, `answer-me-with-html`. |
-| `skills/pstack-bridge/scripts/locate.mjs` | Prints where the pstack plugin is installed, and warns if it is missing or not the reviewed commit. |
+| `skills/pstack-bridge/scripts/locate.mjs` | SessionStart hook. Tells the assistant to read the bridge and pstack, and gives the setup commands when the plugin is missing or not the reviewed commit. |
 | `skills/answer-me-with-html/references/` | Read only when needed: `hosts.md` (non-Claude-Code hosts, missing Node), `writing.md` (change markers, images, writing rules), `settings.md`, `codebase.md`, `video.md`. |
 
 ---
