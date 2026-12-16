@@ -243,6 +243,13 @@ test('a project that takes the skills without pstack passes the validator it rec
   assert.match(execFileSync(process.execPath, ['scripts/skills/validate.mjs'], { cwd: target, encoding: 'utf8', stdio: 'pipe' }), /^OK/);
 });
 
+test('a hook is held back when the script it runs is not there', (t) => {
+  const hookOf = (items) => items.find((i) => i.kind === 'hook').status;
+  const skip = ['.claude/skills/pstack-bridge'];
+  assert.equal(hookOf(plan({ target: repo(t, {}), components: ['pstack'] })), 'add');
+  assert.equal(hookOf(plan({ target: repo(t, {}), components: ['pstack'], skip })), 'blocked');
+});
+
 test('--skip leaves an added line or setting alone', (t) => {
   const project = oldProject(t, { '.claude/settings.json': '{}' });
   const items = apply({ templateRoot: template(t), target: project, components: ['sprint-log', 'models'], skip: ['lines:.gitignore', 'setting:model'], allowDirty: true });

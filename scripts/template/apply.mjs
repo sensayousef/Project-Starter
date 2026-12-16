@@ -194,12 +194,16 @@ function componentItems(ctx, name) {
     ...lineItems(ctx, name, definition),
     ...retiredItems(ctx, name, definition),
   ].map((i) => (ctx.skip.has(i.key) && WRITES.has(i.status) ? { ...i, status: 'skipped' } : i));
+  const missing = items.filter((i) => i.kind === 'file' && !WRITES.has(i.status) && !existsSync(join(ctx.target, i.key)));
+  const runnable = items.map((i) => (i.kind === 'hook' && WRITES.has(i.status) && missing.some((file) => i.hook.command.includes(file.key))
+    ? { ...i, status: 'blocked', note: 'the script it runs is not installed' }
+    : i));
   // Hooks that call scripts must not move without those scripts.
-  const held = definition.atomic && items.some((i) => ['conflict', 'blocked'].includes(i.status) && i.kind !== 'block');
-  if (held) return items.map((i) => (WRITES.has(i.status) ? { ...i, status: 'blocked', note: `${name} is held back as a whole` } : i));
+  const held = definition.atomic && runnable.some((i) => ['conflict', 'blocked'].includes(i.status) && i.kind !== 'block');
+  if (held) return runnable.map((i) => (WRITES.has(i.status) ? { ...i, status: 'blocked', note: `${name} is held back as a whole` } : i));
   // A kept section can describe the old files: say so, or the project's rules go stale.
-  const moved = definition.seed?.includes(PROJECT_CONFIG) && items.some((i) => i.kind === 'file' && i.status === 'update');
-  return items.map((i) => (moved && i.kind === 'block' && ['conflict', 'blocked', 'skipped'].includes(i.status)
+  const moved = definition.seed?.includes(PROJECT_CONFIG) && runnable.some((i) => i.kind === 'file' && i.status === 'update');
+  return runnable.map((i) => (moved && i.kind === 'block' && ['conflict', 'blocked', 'skipped'].includes(i.status)
     ? { ...i, note: `${i.note}; the hooks change, so point its text about code folders at ${PROJECT_CONFIG}` }
     : i));
 }

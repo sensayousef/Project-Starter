@@ -22,6 +22,7 @@ Size the method to the task. A small fix needs the goal in a line, the root caus
 **Models.**
 - Sonnet leads and writes the code. `.claude/rules/pstack-models.md` sets every role and replaces the Opus, Fable and Gemini names in pstack's skills. Never run `setup-pstack`; edit that file.
 - Opus is used only through the `advisor` tool. Call it when an approach for non-trivial work is about to be fixed, when a second fix for the same problem fails, when a playbook asks for a judge, a stronger model or another vendor's opinion, and once before calling non-trivial work done. Each call reads the whole conversation again, so expect about two in a task, and none in a small one.
+- Pass `model` and `effort` from that file on every agent you start. pstack's own agents would otherwise run on Opus, so a hook refuses them without a model.
 - Start an Opus or Fable agent only when the user names it.
 - Write a small change yourself, about three files or fewer. Delegate when pieces can run in parallel or the output would flood this conversation.
 
