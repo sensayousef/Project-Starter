@@ -236,6 +236,13 @@ test('the skills pack ships the page skill with its update check turned off', (t
   assert.ok(keys.includes('setting:env.AM_NO_UPDATE_CHECK'));
 });
 
+test('a project that takes the skills without pstack passes the validator it receives', (t) => {
+  const target = repo(t, {});
+  apply({ target, components: ['skills'] });
+  assert.equal(existsSync(join(target, '.claude/skills/pstack-bridge')), false);
+  assert.match(execFileSync(process.execPath, ['scripts/skills/validate.mjs'], { cwd: target, encoding: 'utf8', stdio: 'pipe' }), /^OK/);
+});
+
 test('--skip leaves an added line or setting alone', (t) => {
   const project = oldProject(t, { '.claude/settings.json': '{}' });
   const items = apply({ templateRoot: template(t), target: project, components: ['sprint-log', 'models'], skip: ['lines:.gitignore', 'setting:model'], allowDirty: true });

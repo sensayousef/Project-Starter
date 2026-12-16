@@ -90,6 +90,13 @@
 - Found: a project-scope plugin install pinned to that commit works (tried in a throwaway config). 59 of its 60 skills never load by themselves, and `skillOverrides` does not reach marketplace plugins, so a small bridge skill must load `poteto-mode`. `.claude/rules/` at project level can hold the model choices. `apply.mjs` keeps any setting a project already has, so a newer pin would not reach projects. The sprint-log hook ignores edits in worktrees outside the project
 - Status: plan delivered as a local page, nothing installed. Waiting on five choices: autonomy limit, models, planning gate, retiring five overlapping skills, the user's global rules. Before install: finish reading nine unread skills, the `statechart` scripts and the `watch-pr` code. Context cost not measured in a live session
 
+### 2026-12-16 — Template 3.0.0: built on pstack
+- What changed: `.claude/settings.json` (plugin pin, session-start hook), `.claude/skills/pstack-bridge/` and `deslop/` (new), `.claude/rules/pstack-models.md` (new), five skills removed, `CLAUDE.md`, `AGENTS.md`, `INDEX.md`, `docs/`, `skills/catalog.json`, `template/`, `scripts/template/apply.mjs`, `scripts/sprint-log/`, `scripts/skills/validate.mjs` and `select.mjs`, tests
+- Why: the user's answers. Full pstack autonomy; Sonnet leads and asks Opus through the advisor; plans wait only for big work; retire all five skills; project rules win over the global ones
+- Proof: 59 script tests pass (the new ones failed first), validator and leak check pass. Three live Sonnet runs in a scratch project. The first ignored the bridge and did not commit, so a session-start hook now names the files. With it, a small bug was fixed test-first, committed and pushed without the advisor, and a crash-safe queue called the advisor twice. Applying to a project on the old template deleted nothing
+- Found while testing: Claude Code does not add a project's marketplace by itself outside a trusted terminal session, so each clone needs two setup commands (`docs/skills.md`)
+- Status: on branch `feat/pstack-framework`, not merged. Not tested: pstack's subagents, opening a pull request on GitHub (the scratch remote was local), Cursor and Codex. No existing project has been changed
+
 ---
 
 > When done: move this file to `tasks/archive/sprint-01-init.md`, remove from `tasks/active.md`.

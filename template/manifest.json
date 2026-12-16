@@ -16,7 +16,7 @@
       "blocks": ["sprint-log"]
     },
     "pstack": {
-      "description": "pstack as the way of working: the plugin at a reviewed commit, the house rules on top of it, and Sonnet for every role (changes how work is approved: commits, pushes and pull requests no longer wait)",
+      "description": "pstack as the way of working: the plugin at a reviewed commit, the house rules on top of it, and Sonnet for every role (changes how work is approved: commits, pushes and pull requests no longer wait; about 1,200 tokens a session, then 4,000 once engineering work starts)",
       "units": [
         ".claude/skills/pstack-bridge",
         ".claude/skills/deslop",

@@ -7,10 +7,12 @@ Versions are set in `manifest.json`. A project records the version it received i
 Major because it changes how work is approved. Existing projects get it only when the `pstack` component is applied to them.
 
 **Added**
-- `pstack` component: the [pstack](https://github.com/cursor/plugins/tree/main/pstack) plugin at a reviewed commit, a bridge skill with the house rules that win over it, `deslop`, and a model file that puts Sonnet on every role with Opus as advisor.
+- `pstack` component: the [pstack](https://github.com/cursor/plugins/tree/main/pstack) plugin at a reviewed commit, a bridge skill with the house rules that win over it, a session-start hook that names the files to read, `deslop`, and a model file that puts Sonnet on every role with Opus as advisor.
 - `validate.mjs` fails when the plugin commit in `settings.json` is not the reviewed one in the catalog.
 - `retired` status in `apply.mjs`, for files the template no longer ships.
 - Lessons name the check that enforces them.
+
+- Needs a one-time plugin install in each clone (`docs/skills.md`).
 
 **Changed**
 - Commits, feature branch pushes and pull requests need no approval. Merges, deploys, force-pushes to shared branches, deleting data, outside messages and spending still do.

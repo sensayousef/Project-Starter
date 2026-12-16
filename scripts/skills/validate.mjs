@@ -69,10 +69,12 @@ function checkFiles(catalog) {
   const problems = [];
   const skillsDir = join(ROOT, '.claude', 'skills');
   let descriptionTokens = 0;
-  for (const { name, commit } of catalog.core) {
+  for (const { name, commit, component } of catalog.core) {
     const dir = join(skillsDir, name);
     const file = join(dir, 'SKILL.md');
     if (!existsSync(file)) {
+      // A skill that ships in its own component is absent where that component was not taken.
+      if (component) continue;
       problems.push(`${name}: listed as core but ${file} is missing`);
       continue;
     }
