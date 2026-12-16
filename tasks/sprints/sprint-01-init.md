@@ -97,6 +97,12 @@
 - Found while testing: Claude Code does not add a project's marketplace by itself outside a trusted terminal session, so each clone needs two setup commands (`docs/skills.md`)
 - Status: merged into `main` through pull request 1 at the user's request, and the plugin is installed for this clone. Other clones still need the two setup commands. Not tested: a trusted terminal session (all runs were `claude -p`), panels and long autonomous runs, Cursor and Codex. No existing project has been changed
 
+### 2026-12-16 — pstack and the user's `orchestrate` skill made to fit
+- What changed: nothing in this repo except this entry. The user's personal skill `~/.claude/skills/orchestrate/SKILL.md` got a section "In a pstack project" that applies only where `.claude/skills/pstack-bridge/SKILL.md` exists, plus two edited sentences pointing to it. Original kept beside it as `SKILL.md.before-pstack`. The earlier merge of the pstack branch into `main` was reverted (pull request 2), so the "merged into `main`" line above is history, not the current state
+- Why: the user asked that pstack and `orchestrate` not clash. The split of work already agreed (the lead plans, reviews and verifies; subagents implement). The clashes were: Opus as coordinator against Sonnet leading, agents started without `effort` or the `worker.md` first line, "ask before building" and "the user picks what to fix" against the plan gate, two fan-out systems, the 3-line chat summary against "a page replaces chat text", and no commit, push or pull request at the end
+- Status: static check only: the diff against the backup is the two edited lines plus the new section, and every file, playbook and model line it names exists. Not run: a live `/orchestrate` in a pstack project (costs about a dollar or two). Other projects behave as before
+- Open: the template does not mention `orchestrate`, because it is a personal skill and this repository is public
+
 ---
 
 > When done: move this file to `tasks/archive/sprint-01-init.md`, remove from `tasks/active.md`.
