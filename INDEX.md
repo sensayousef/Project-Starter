@@ -19,6 +19,8 @@
 | Architectural decision history (ADR) | `docs/decisions.md` |
 | Docs-only routing | `docs/INDEX.md` |
 | Sprint-log hook scripts | `scripts/sprint-log/` |
+| How engineering work runs (pstack + house rules) | `.claude/skills/pstack-bridge/SKILL.md` |
+| Which model each pstack role uses | `.claude/rules/pstack-models.md` |
 | Skills: what's installed, packs, audit | `docs/skills.md`, `skills/catalog.json` |
 | Install or search skills | `scripts/skills/select.mjs` |
 | Apply the template to a project, or harvest improvements | `docs/template-sync.md` |
@@ -67,7 +69,7 @@
 |---|---|
 | `INDEX.md` | Docs-only sub-index. Routes within `docs/`; the master map is this root `INDEX.md`. |
 | `architecture.md` | Stack table, folder structure, key patterns, external services. |
-| `skills.md` | Skill layers and commands, review scope, HTML-page skill audit, advisor notes. |
+| `skills.md` | Skill layers and commands, review scope, pstack and HTML-page audits, advisor notes. |
 | `template-sync.md` | Apply and scan commands, components, statuses, public-repo rule. |
 | `shared-lessons.md` | 14 cross-project rules (template-owned). |
 | `decisions.md` | Append-only Architecture Decision Record (ADR) log. |
@@ -78,17 +80,18 @@
 
 | File | What's inside |
 |---|---|
-| `sprint-log/record-edit.mjs` | PostToolUse hook — records which file kinds were edited this session (observe only, never blocks). |
+| `sprint-log/record-edit.mjs` | PostToolUse hook — records which file kinds were edited this session, including in other worktrees of this repository (observe only, never blocks). |
 | `sprint-log/check-sprint-log.mjs` | Stop hook — blocks session end if source code was edited but no sprint file was updated. |
 | `sprint-log/session-state.mjs` | Project settings from `.claude/template.json`, and one record file per edit so parallel edits are never lost. |
 | `sprint-log/sprint-log.selftest.mjs` | Hook tests: `node --test scripts/sprint-log/sprint-log.selftest.mjs`. |
 | `template/apply.mjs` | Previews and applies the template to one project without overwriting its work. |
 | `template/scan.mjs` | Read-only scan of projects for improvements, with a decision record kept outside the repo. |
+| `template/rotate-logs.mjs` | Moves old Session Log entries of a project into `tasks/logs/`, byte for byte, preview first. |
 | `template/leak-check.mjs` | Fails if private names or paths are about to enter this public repository. |
 | `template/lib.mjs` | Shared hashing, git and `CLAUDE.md` section helpers. |
 | `template/template.selftest.mjs` | Tests: `node --test scripts/template/template.selftest.mjs`. |
 | `skills/select.mjs` | Detects the stack, installs matching skill packs at pinned commits, searches the index. |
-| `skills/validate.mjs` | Checks skill format, token budgets, licenses, pinned commits and the audited bundle hash. |
+| `skills/validate.mjs` | Checks skill format, token budgets, licenses, pinned commits, the pstack pin and the audited bundle hash. |
 | `skills/build-index.mjs` | Rebuilds `skills/index.tsv` from the listed repositories. |
 | `skills/lib.mjs` | Shared catalog, frontmatter and index helpers. |
 | `skills/skills.selftest.mjs` | Tests: `node --test scripts/skills/skills.selftest.mjs`. |
@@ -110,7 +113,7 @@
 
 | File | What's inside |
 |---|---|
-| `catalog.json` | Source of truth: core skills, packs, detection rules, pinned commits, budgets. |
+| `catalog.json` | Source of truth: core skills, the reviewed pstack commit, packs, detection rules, pinned commits, budgets. |
 | `index.tsv` | 5,288 skills from 58 repositories, **unreviewed**, search only. |
 
 ---
@@ -119,8 +122,11 @@
 
 | File | What's inside |
 |---|---|
-| `settings.json` | Sonnet main model + Opus advisor, permission allowlist, update check off for HTML pages, sprint-log hooks. |
-| `skills/` | Core skills: `project-kickoff`, `ponytail`, `systematic-debugging`, `tdd`, `verification-before-completion`, `research`, `security-and-hardening`, `ui-design`, `caveman`, `answer-me-with-html`. |
+| `settings.json` | Sonnet main model + Opus advisor, the pstack plugin at a reviewed commit, permission allowlist, update check off for HTML pages, sprint-log hooks. |
+| `rules/pstack-models.md` | The model for each pstack role. Loaded every session. |
+| `skills/` | Core skills: `pstack-bridge`, `deslop`, `project-kickoff`, `research`, `security-and-hardening`, `ui-design`, `answer-me-with-html`. |
+| `skills/pstack-bridge/scripts/locate.mjs` | SessionStart hook. Tells the assistant to read the bridge and pstack, and gives the setup commands when the plugin is missing or not the reviewed commit. |
+| `skills/pstack-bridge/scripts/require-model.mjs` | PreToolUse hook. Refuses a pstack agent started without a model, because it would run on Opus. |
 | `skills/answer-me-with-html/references/` | Read only when needed: `hosts.md` (non-Claude-Code hosts, missing Node), `writing.md` (change markers, images, writing rules), `settings.md`, `codebase.md`, `video.md`. |
 
 ---

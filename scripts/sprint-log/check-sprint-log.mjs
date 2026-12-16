@@ -3,7 +3,7 @@
 // to append a Session Log entry to the active sprint file first.
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { readConfig, readState, clearState } from "./session-state.mjs";
+import { clearState, enterProject, readConfig, readState } from "./session-state.mjs";
 
 function hasSprintFile() {
   try {
@@ -41,6 +41,7 @@ function message(files) {
 
 function main() {
   const input = JSON.parse(readFileSync(0, "utf8"));
+  enterProject();
   const sessionId = input.session_id || "unknown";
   const state = readState(sessionId);
   if (!state) return 0; // nothing tracked this session

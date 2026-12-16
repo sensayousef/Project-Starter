@@ -73,6 +73,30 @@
 - Why: user approved the fix. The sibling `skills` component had the same over-broad rule, so it changed too
 - Status: both tests failed first, then passed; all script tests, validator and leak check pass. Projects that already have the broad rule keep it
 
+### 2026-12-05 — Plan for trimming what sessions read at start
+- What changed: this log only in this repo; 2.1.1 pushed and CI passed
+- Why: user asked for the trim next. Old session-log entries are most of the weight in the larger projects
+- Status: plan delivered, nothing moved. Proposed: a tested script that moves all but the newest entries to `tasks/logs/`, tried on one idle project first. Waiting for the user's choices
+
+### 2026-12-05 — Log-trim tool built and tried on one project
+- What changed: `scripts/template/rotate-logs.mjs` (new), three tests in `template.selftest.mjs`, `docs/template-sync.md`, `docs/decisions.md`, `INDEX.md`, `docs/INDEX.md`
+- Why: user approved moving old entries, keeping three, with one project as the trial
+- Test note: real sprint files had a footer above the entries, a section splitting the log and damaged characters, so the tool works on bytes and moves only dated blocks. The first red run after writing it was a fixture fault (a long dash written as one byte)
+- Status: tests pass. Trial moved 22 entries with no line lost or added; that project's start load fell by about a quarter. Committed in both at the user's request, not pushed. Open: "Open:" notes inside moved entries need a human check, and the tool does not list them
+
+### 2026-12-16 — Plan for building the template on pstack
+- What changed: this log only
+- Why: user asked to inherit as much of `cursor/plugins` pstack (MIT, 0.15.51, commit `b80c0353503f7b2561c7174015f6761968480d27`) as possible, preferring it over our own rules, and to list the conflicts
+- Found: a project-scope plugin install pinned to that commit works (tried in a throwaway config). 59 of its 60 skills never load by themselves, and `skillOverrides` does not reach marketplace plugins, so a small bridge skill must load `poteto-mode`. `.claude/rules/` at project level can hold the model choices. `apply.mjs` keeps any setting a project already has, so a newer pin would not reach projects. The sprint-log hook ignores edits in worktrees outside the project
+- Status: plan delivered as a local page, nothing installed. Waiting on five choices: autonomy limit, models, planning gate, retiring five overlapping skills, the user's global rules. Before install: finish reading nine unread skills, the `statechart` scripts and the `watch-pr` code. Context cost not measured in a live session
+
+### 2026-12-16 — Template 3.0.0: built on pstack
+- What changed: `.claude/settings.json` (plugin pin, session-start hook), `.claude/skills/pstack-bridge/` and `deslop/` (new), `.claude/rules/pstack-models.md` (new), five skills removed, `CLAUDE.md`, `AGENTS.md`, `INDEX.md`, `docs/`, `skills/catalog.json`, `template/`, `scripts/template/apply.mjs`, `scripts/sprint-log/`, `scripts/skills/validate.mjs` and `select.mjs`, tests
+- Why: the user's answers. Full pstack autonomy; Sonnet leads and asks Opus through the advisor; plans wait only for big work; retire all five skills; project rules win over the global ones
+- Proof: 61 script tests pass (the new ones failed first), validator and leak check pass. Five live Sonnet runs in a scratch project. The first ignored the bridge and did not commit, so a session-start hook now names the files. With it, a small bug was fixed test-first, committed and pushed without the advisor, and a crash-safe queue called the advisor twice. A pstack agent started without a model ran on Opus, so a hook now refuses that; the repeat ran on Sonnet only. Applying to a project on the old template deleted nothing
+- Found while testing: Claude Code does not add a project's marketplace by itself outside a trusted terminal session, so each clone needs two setup commands (`docs/skills.md`)
+- Status: merged into `main` through pull request 1 at the user's request, and the plugin is installed for this clone. Other clones still need the two setup commands. Not tested: a trusted terminal session (all runs were `claude -p`), panels and long autonomous runs, Cursor and Codex. No existing project has been changed
+
 ---
 
 > When done: move this file to `tasks/archive/sprint-01-init.md`, remove from `tasks/active.md`.

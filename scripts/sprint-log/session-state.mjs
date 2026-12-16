@@ -10,6 +10,13 @@ import { randomBytes } from "node:crypto";
 
 export const STATE_DIR = join(".claude", "sprint-sessions");
 
+// A parallel agent's hooks run inside its own worktree. Claude Code keeps
+// CLAUDE_PROJECT_DIR on the folder the session started in, so settings and
+// records stay in the one place the Stop hook looks.
+export function enterProject() {
+  if (process.env.CLAUDE_PROJECT_DIR) process.chdir(process.env.CLAUDE_PROJECT_DIR);
+}
+
 const DEFAULTS = {
   codeRoots: ["src/", "frontend/", "backend/", "mobile/", "app/"],
   ignorePaths: ["node_modules/", "/target/", "/dist/"],
