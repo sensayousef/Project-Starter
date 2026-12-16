@@ -103,6 +103,12 @@
 - Status: static check only: the diff against the backup is the two edited lines plus the new section, and every file, playbook and model line it names exists. Not run: a live `/orchestrate` in a pstack project (costs about a dollar or two). Other projects behave as before
 - Open: the template does not mention `orchestrate`, because it is a personal skill and this repository is public
 
+### 2026-12-16 — /orchestrate run live in a scratch pstack project
+- What changed: nothing in this repo except this entry. The user's personal skill `orchestrate` got two sentences: skip the advisor calls when the session has no advisor tool, and shorten the chat reply when the report page cannot be written. A scratch clone of the template (local bare remote only) ran `/orchestrate feature` once with Sonnet 5.5 through `claude -p`.
+- Why: the user asked to see orchestrate run live in a pstack project.
+- Status: passed on the checks that matter. Cost $1.04, all Sonnet, 12 turns. The coordinator read the bridge and poteto-mode first, made a feature branch, started two parallel `pstack:poteto-agent` agents (`model: sonnet`, `effort: high`) on disjoint files plus one `medium` agent for the sprint-log line. Every brief opened with the worker.md read line, named the playbook, gave the bar and did not ask for self-review. No Opus agent, no question to the user. The coordinator ran the tests itself, scored 9/10 and 10/10, made three ordered commits and pushed to the local remote. The agents' sprint-log entry landed.
+- Open: no advisor call happened because a headless run has no advisor tool, so the two advisor steps are untested. The HTML report was not written because `claude -p` could not write outside its folder, and no pull request was tried because the only remote was local. The reply came out as a table and bullets, which the new fallback line now covers. Not tested: an interactive run, the real report page, the real pull request.
+
 ---
 
 > When done: move this file to `tasks/archive/sprint-01-init.md`, remove from `tasks/active.md`.
