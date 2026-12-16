@@ -37,15 +37,3 @@
 **Decision:** Pages only for tables, diagrams, findings, comparisons and plans with choices; the chat answer is then one line and the link. Read Aloud is unchanged. `SKILL.md` is cut to a core and the rest moved to `references/`. `html-replies` installs without the skills pack.  
 **Alternatives:** Keep upstream's file whole (easy to compare, costs several thousand tokens a session); drop pages (loses the visual summary the user wants).  
 **Consequences:** Updating from upstream now means re-trimming `SKILL.md` by hand. `am.mjs` stays byte-identical and hash-pinned.
-
-### [2026-12-05] Old session-log entries live outside the sprint files
-**Context:** Session start asks for every listed sprint file, and old log entries had grown to most of that weight, past what an assistant can read in full.  
-**Decision:** A tool moves all but the newest three dated entries to `tasks/logs/`, leaving a link. Sprint files stay open until the user closes them.  
-**Alternatives:** Ask sessions to read only the last entries (files stay huge and the rule stays unfollowable); close sprints early (only the user may).  
-**Consequences:** History is one link away instead of loaded every session. Open notes buried in old entries must be carried forward by whoever runs the trim.
-
-### [2026-12-16] Work the pstack way, with Sonnet leading and Opus advising
-**Context:** The user wants pstack's way of working to replace most of the template's own, at a fraction of the cost of running Opus throughout.  
-**Decision:** Load pstack as a plugin at a reviewed commit. A bridge skill holds the few rules that win over it, and a session-start hook names the files to read. Sonnet fills every pstack role, a hook refuses a pstack agent started without a model, and Opus answers through the advisor. Commits, branch pushes and pull requests need no approval; merging, deploys, deleting data, outside messages and spending do. Plans wait only for big or hard-to-undo work. Five overlapping skills are retired.  
-**Alternatives:** Copy pstack's 60 skills into the repo (629 files to keep current by hand, and licensing notices to carry); load the latest version (unreviewed code); let Opus lead with Sonnet as helper (costs most); state the rule only in `CLAUDE.md` (a live run ignored it).  
-**Consequences:** Each clone needs a one-time install. Moving to a newer pstack means reading the changes first. Cursor gets pstack's current version, not this one, and Codex gets only the house rules. This replaces the "10 core skills" part of the first skills decision.

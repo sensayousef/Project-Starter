@@ -9,8 +9,7 @@
 ### [YYYY-MM-DD] Short title
 **Problem:** What went wrong  
 **Rule:** The rule to prevent it  
-**Why:** The reason this matters  
-**Enforced by:** The type, test, lint rule or hook that now prevents it, or "text only" and why
+**Why:** The reason this matters
 ```
 
 ---
