@@ -19,6 +19,8 @@
 | Architectural decision history (ADR) | `docs/decisions.md` |
 | Docs-only routing | `docs/INDEX.md` |
 | Sprint-log hook scripts | `scripts/sprint-log/` |
+| Switch to pstack mode | `.claude/skills/pstack/SKILL.md` |
+| pstack mode house rules, model per role | `.claude/skills/pstack-bridge/SKILL.md`, `.claude/skills/pstack-bridge/models.md` |
 | Skills: what's installed, packs, audit | `docs/skills.md`, `skills/catalog.json` |
 | Install or search skills | `scripts/skills/select.mjs` |
 | Apply the template to a project, or harvest improvements | `docs/template-sync.md` |
@@ -120,8 +122,11 @@
 
 | File | What's inside |
 |---|---|
-| `settings.json` | Sonnet main model + Opus advisor, permission allowlist, update check off for HTML pages, sprint-log hooks. |
+| `settings.json` | Sonnet main model + Opus advisor, permission allowlist, update check off for HTML pages, sprint-log hooks, the pstack plugin pin, the Agent model-guard hook. |
 | `skills/` | Core skills: `project-kickoff`, `ponytail`, `systematic-debugging`, `tdd`, `verification-before-completion`, `research`, `security-and-hardening`, `ui-design`, `caveman`, `answer-me-with-html`. |
+| `skills/pstack/SKILL.md` | The `/pstack` switch (opt-in, changes no files): turns pstack mode on for one session, `/pstack off` returns. |
+| `skills/pstack-bridge/` | House rules for pstack mode, opened only by `/pstack`: `SKILL.md`, `models.md` (model per pstack role), `scripts/locate.mjs` (finds the installed plugin), `scripts/require-model.mjs` (refuses a pstack agent started without a model). |
+| `skills/deslop/` | `deslop` skill: removes AI-generated code slop (`SKILL.md`, `LICENSE`). |
 | `skills/answer-me-with-html/references/` | Read only when needed: `hosts.md` (non-Claude-Code hosts, missing Node), `writing.md` (change markers, images, writing rules), `settings.md`, `codebase.md`, `video.md`. |
 
 ---

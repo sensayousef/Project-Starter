@@ -25,6 +25,7 @@ node scripts/template/apply.mjs <project> --components sprint-log --write
 | `rules` | Testing protocol and Read Aloud sections |
 | `skills` | Core skills and the pack selector |
 | `models` | Sonnet and Opus advisor, only where the project sets neither |
+| `pstack` | Opt-in pstack mode: the `/pstack` switch, the house rules and the model file. Additive; changes nothing until `/pstack` is typed |
 | `html-replies` | A page in place of chat tables and findings. Works without `skills`. About 2,500 tokens to load once a session, then 500 to 2,500 a page |
 
 | Status | Meaning |

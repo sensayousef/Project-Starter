@@ -43,3 +43,9 @@
 **Decision:** A tool moves all but the newest three dated entries to `tasks/logs/`, leaving a link. Sprint files stay open until the user closes them.  
 **Alternatives:** Ask sessions to read only the last entries (files stay huge and the rule stays unfollowable); close sprints early (only the user may).  
 **Consequences:** History is one link away instead of loaded every session. Open notes buried in old entries must be carried forward by whoever runs the trim.
+
+### [2026-12-17] One template, two modes: 2.1.1 by default, pstack on request
+**Context:** pstack as the always-on way of working was merged, then reverted, because it cost more tokens for ordinary work. The user wants the earlier behavior by default and pstack for high-level or verification-heavy work.  
+**Decision:** pstack is a session switch: `/pstack` turns it on for one session, `/pstack off` returns. It loads nothing by default and the five overlapping skills (ponytail, caveman, tdd, systematic-debugging, verification-before-completion) stay. Nothing pstack-related goes in `.claude/rules` or a SessionStart hook.  
+**Alternatives:** A separate branch or template (two things to maintain, and they drift); a settings flag (needs a file edit and a restart); always-on (the cost that led to the revert).  
+**Consequences:** The plugin stays enabled, so its agents and hidden skills add a small listing cost. Pstack mode relies on the assistant following the suspended-rules list in the switch skill, not on enforcement. Projects that received template 3.0.0 need a hand cleanup.

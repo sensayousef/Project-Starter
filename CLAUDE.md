@@ -13,6 +13,12 @@
 - Read `docs/shared-lessons.md` at session start, next to `tasks/lessons.md`.
 <!-- template:end shared-lessons -->
 
+<!-- template:begin pstack -->
+## pstack mode (optional)
+- For high-level work, or work that needs real verification, type `/pstack` to switch this session to the pstack way of working (subagent playbooks, stronger checks, more tokens). The default mode described in this file is unchanged and cheaper. `/pstack off` returns to it. Never run pstack's `setup-pstack`.
+- The rules for pstack mode are in `.claude/skills/pstack-bridge/SKILL.md`. By default only the plugin's agent listing and a model-guard hook load; the rules and playbooks load when `/pstack` is typed.
+<!-- template:end pstack -->
+
 <!-- template:begin models -->
 ## Models
 - Main model Sonnet, advisor Opus — set in `.claude/settings.json` (`model`, `advisorModel`).
@@ -92,6 +98,8 @@ One source of truth per concern. Never duplicate. Never add a folder without upd
 | Per-project hook settings | `.claude/template.json` |
 | Lessons shared across projects | `docs/shared-lessons.md` (template-owned) |
 | Installed skills (loaded by the assistant) | `.claude/skills/` |
+| pstack mode skills (`/pstack` switch, house rules) | `.claude/skills/pstack/`, `.claude/skills/pstack-bridge/` |
+| Model for each pstack role | `.claude/skills/pstack-bridge/models.md` |
 | Skill catalog and search index | `skills/` |
 | Skill setup and audit notes | `docs/skills.md` |
 | Application source | `src/` or `{frontend,backend,mobile}/` |
