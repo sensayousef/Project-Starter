@@ -1,5 +1,5 @@
 {
-  "version": "2.1.1",
+  "version": "2.2.0",
   "components": {
     "sprint-log": {
       "description": "Hooks that require a sprint log entry after code changes",
@@ -14,6 +14,25 @@
       "hooks": true,
       "lines": { ".gitignore": [".claude/sprint-sessions/"] },
       "blocks": ["sprint-log"]
+    },
+    "pstack": {
+      "description": "An opt-in pstack mode: adds nothing to default sessions and is switched on by typing /pstack (loads the house rules once, then more tokens per task). Takes the plugin pin and a hook that refuses an agent started without a model",
+      "units": [".claude/skills/pstack", ".claude/skills/pstack-bridge", ".claude/skills/deslop"],
+      "hooks": true,
+      "settings": [
+        "extraKnownMarketplaces.cursor-plugins.source.source",
+        "extraKnownMarketplaces.cursor-plugins.source.repo",
+        "extraKnownMarketplaces.cursor-plugins.source.ref",
+        "enabledPlugins.pstack@cursor-plugins"
+      ],
+      "lines": {
+        ".gitattributes": [
+          ".claude/skills/pstack/** -text",
+          ".claude/skills/pstack-bridge/** -text",
+          ".claude/skills/deslop/** -text"
+        ]
+      },
+      "blocks": ["pstack"]
     },
     "lessons": {
       "description": "Rules learned across projects",

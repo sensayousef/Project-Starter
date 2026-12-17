@@ -10,7 +10,7 @@ import { plan, apply, detectCodeRoots } from './apply.mjs';
 import { scan, record } from './scan.mjs';
 import { findLeaks } from './leak-check.mjs';
 import { rotate } from './rotate-logs.mjs';
-import { loadManifest, ROOT } from './lib.mjs';
+import { loadManifest, markedBlock, ROOT } from './lib.mjs';
 
 const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.test', '-c', 'core.autocrlf=false', ...args], { cwd, stdio: 'pipe' });
 const write = (root, files) => {
@@ -230,6 +230,71 @@ test('the page component installs on its own, without the skills pack', (t) => {
 test('the skills pack ships the page skill with its update check turned off', (t) => {
   const keys = plan({ target: repo(t, {}), components: ['skills'] }).map((i) => i.key);
   assert.ok(keys.includes('setting:env.AM_NO_UPDATE_CHECK'));
+});
+
+test('the skills pack keeps the five skills the default mode relies on', () => {
+  const units = loadManifest(ROOT).components.skills.units.flat();
+  for (const name of ['ponytail', 'caveman', 'tdd', 'systematic-debugging', 'verification-before-completion']) {
+    assert.ok(units.includes(`.claude/skills/${name}`), name);
+    assert.ok(existsSync(join(ROOT, '.claude', 'skills', name, 'SKILL.md')), name);
+  }
+});
+
+const DEFAULT_COMPONENTS = ['sprint-log', 'lessons', 'rules', 'skills', 'models', 'html-replies'];
+const previewOf = (target, components) => execFileSync(process.execPath, [join(ROOT, 'scripts', 'template', 'apply.mjs'), target, '--components', components], { encoding: 'utf8' });
+
+test('every component except pstack plans nothing from pstack mode', (t) => {
+  const target = repo(t, {});
+  assert.doesNotMatch(JSON.stringify(plan({ target, components: DEFAULT_COMPONENTS })), /pstack/i);
+  assert.doesNotMatch(previewOf(target, DEFAULT_COMPONENTS.join(',')), /pstack/i);
+});
+
+test('the pstack component plans its skills, its settings, its block and only the model hook', (t) => {
+  const items = plan({ target: repo(t, {}), components: ['pstack'] });
+  const status = byKey(items.filter((i) => i.kind !== 'hook'));
+  for (const key of ['.claude/skills/pstack/SKILL.md', '.claude/skills/pstack-bridge/SKILL.md', '.claude/skills/deslop/SKILL.md',
+    'setting:extraKnownMarketplaces.cursor-plugins.source.ref', 'setting:enabledPlugins.pstack@cursor-plugins', 'block:pstack', 'lines:.gitattributes']) {
+    assert.equal(status[key], 'add', key);
+  }
+  const hooks = items.filter((i) => i.kind === 'hook');
+  assert.equal(hooks.length, 1);
+  assert.equal(hooks[0].event, 'PreToolUse');
+  assert.match(hooks[0].hook.command, /require-model\.mjs/);
+  assert.match(previewOf(repo(t, {}), 'pstack'), /\.claude\/skills\/pstack\/SKILL\.md/);
+});
+
+test('applying pstack writes the pin, one hook and one block, and leaves default settings alone', (t) => {
+  const target = repo(t, {});
+  apply({ target, components: ['pstack'] });
+  const written = JSON.parse(read(target, '.claude/settings.json'));
+  assert.equal(written.enabledPlugins['pstack@cursor-plugins'], true);
+  assert.deepEqual(Object.keys(written.hooks), ['PreToolUse']);
+  assert.deepEqual(Object.keys(written).sort(), ['enabledPlugins', 'extraKnownMarketplaces', 'hooks']);
+  assert.match(read(target, 'CLAUDE.md'), /template:begin pstack/);
+});
+
+test('outside the pstack block the shipped rules do not mention pstack', () => {
+  const claude = readFileSync(join(ROOT, 'CLAUDE.md'), 'utf8');
+  const manifest = loadManifest(ROOT);
+  assert.ok(markedBlock(claude, 'pstack'), 'the pstack block exists');
+  const blocks = Object.entries(manifest.components).filter(([name]) => name !== 'pstack').flatMap(([, c]) => c.blocks || []);
+  assert.ok(blocks.length > 0);
+  for (const id of blocks) assert.doesNotMatch(markedBlock(claude, id).content, /pstack/i, id);
+});
+
+test('the template ships no .claude/rules folder and no SessionStart hook', () => {
+  const shipped = Object.values(loadManifest(ROOT).components).flatMap((c) => [...(c.units || []).flat(), ...(c.seed || [])]);
+  assert.deepEqual(shipped.filter((p) => p.startsWith('.claude/rules')), []);
+  assert.equal(existsSync(join(ROOT, '.claude', 'rules')), false);
+  const settings = JSON.parse(readFileSync(join(ROOT, '.claude', 'settings.json'), 'utf8'));
+  assert.equal('SessionStart' in (settings.hooks || {}), false);
+});
+
+test('a project that takes the skills without pstack passes the validator it receives', (t) => {
+  const target = repo(t, {});
+  apply({ target, components: ['skills'] });
+  assert.equal(existsSync(join(target, '.claude/skills/pstack-bridge')), false);
+  assert.match(execFileSync(process.execPath, ['scripts/skills/validate.mjs'], { cwd: target, encoding: 'utf8', stdio: 'pipe' }), /^OK/);
 });
 
 test('--skip leaves an added line or setting alone', (t) => {
