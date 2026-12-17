@@ -4,6 +4,18 @@
   "env": {
     "AM_NO_UPDATE_CHECK": "1"
   },
+  "extraKnownMarketplaces": {
+    "cursor-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "cursor/plugins",
+        "ref": "b80c0353503f7b2561c7174015f6761968480d27"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "pstack@cursor-plugins": true
+  },
   "permissions": {
     "allow": [
       "Bash(git *)",
@@ -15,6 +27,17 @@
     "deny": []
   },
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \".claude/skills/pstack-bridge/scripts/require-model.mjs\""
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Write|Edit|MultiEdit",
