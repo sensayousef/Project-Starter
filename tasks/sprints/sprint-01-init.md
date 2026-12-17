@@ -115,6 +115,12 @@
 - Status: passed. Cost $1.61 (Sonnet $1.19, Opus $0.42), 18 turns. Two `pstack:poteto-agent` agents (sonnet, high) built the helpers; one `general-purpose` agent with `model: opus` graded both from a brief holding the request, the rubric, the test run and read-only orders, and gave 9.5/10 each with points and gaps; the coordinator kept the scores and said Opus graded. A sonnet agent wrote the sprint log. The report page was written this time, three commits were pushed to the local remote, and `gh pr create` failed because the remote is local, which the coordinator reported.
 - Open: the coordinator again made no advisor call and said the task was small; the skill asks for it only on non-trivial work, so that is allowed. The reply was again a table and prose, not one line and a link, so the rule was tightened; not re-run. Not tested: an interactive run, a real pull request, a UI task graded from screenshots.
 
+### 2026-12-17 — /orchestrate run a third time, with the tightened reply rule; pstack applied to a second user project
+- What changed: nothing in this repo except this entry. A third scratch run of `/orchestrate` (`claude -p`, Sonnet 5.5) used the new reply rule. Separately, at the user's request, the pstack and models components were applied to one more of the user's projects on its own branch (done outside this repository; see that project's sprint log).
+- Why: the user asked to see the new reply rule work and to put pstack into that project.
+- Status: the run passed. Cost $1.87 (Sonnet $1.02, Opus $0.85), 22 turns. Two sonnet `pstack:poteto-agent` agents built the helpers, one Opus `general-purpose` agent graded them (9.5 and 9.5), the coordinator called the advisor once before SHIP, wrote the report page, made three commits and pushed to the local remote, and skipped the pull request because `gh` cannot reach a local remote. The chat reply was a verdict paragraph, the report path and Read Aloud, with no table or bullets: the rule held. The paragraph ran to several sentences, not one line.
+- Open: the advisor was again not used before the split. A real pull request, an interactive run and a UI task graded from screenshots are still untested.
+
 ---
 
 > When done: move this file to `tasks/archive/sprint-01-init.md`, remove from `tasks/active.md`.
