@@ -53,7 +53,7 @@
         ".claude/skills/verification-before-completion",
         ".claude/skills/research",
         ".claude/skills/security-and-hardening",
-        ".claude/skills/ui-design",
+        ".claude/skills/frontend-design",
         ".claude/skills/caveman",
         ".claude/skills/answer-me-with-html",
         ["scripts/skills/lib.mjs", "scripts/skills/select.mjs", "scripts/skills/validate.mjs", "skills/catalog.json"],
@@ -69,7 +69,7 @@
           ".claude/skills/verification-before-completion/** -text",
           ".claude/skills/research/** -text",
           ".claude/skills/security-and-hardening/** -text",
-          ".claude/skills/ui-design/** -text",
+          ".claude/skills/frontend-design/** -text",
           ".claude/skills/caveman/** -text",
           ".claude/skills/answer-me-with-html/** -text"
         ]

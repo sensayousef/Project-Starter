@@ -123,7 +123,7 @@
 | File | What's inside |
 |---|---|
 | `settings.json` | Sonnet main model + Opus advisor, permission allowlist, update check off for HTML pages, sprint-log hooks, the pstack plugin pin, the Agent model-guard hook. |
-| `skills/` | Core skills: `project-kickoff`, `ponytail`, `systematic-debugging`, `tdd`, `verification-before-completion`, `research`, `security-and-hardening`, `ui-design`, `caveman`, `answer-me-with-html`. |
+| `skills/` | Core skills: `project-kickoff`, `ponytail`, `systematic-debugging`, `tdd`, `verification-before-completion`, `research`, `security-and-hardening`, `frontend-design`, `caveman`, `answer-me-with-html`. |
 | `skills/pstack/SKILL.md` | The `/pstack` switch (opt-in, changes no files): turns pstack mode on for one session, `/pstack off` returns. |
 | `skills/pstack-bridge/` | House rules for pstack mode, opened only by `/pstack`: `SKILL.md`, `models.md` (model per pstack role), `scripts/locate.mjs` (finds the installed plugin), `scripts/require-model.mjs` (refuses a pstack agent started without a model). |
 | `skills/deslop/` | `deslop` skill: removes AI-generated code slop (`SKILL.md`, `LICENSE`). |

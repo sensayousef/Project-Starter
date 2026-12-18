@@ -13,6 +13,7 @@ Versions are set in `manifest.json`. A project records the version it received i
 
 **Changed**
 - `answer-me-with-html` is upstream's files at the pinned commit, unchanged (the earlier trimmed copy and its `hosts.md` and `writing.md` are gone).
+- `caveman`, `security-and-hardening` and the frontend skill are upstream's files unchanged. The frontend skill is now `frontend-design`, not `ui-design`.
 - Nothing else in default mode. The five skills (`ponytail`, `caveman`, `tdd`, `systematic-debugging`, `verification-before-completion`), the sprint-log hooks and `apply.mjs` are as in 2.1.1.
 
 **Note**

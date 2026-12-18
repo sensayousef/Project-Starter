@@ -112,7 +112,7 @@ Not covered: the four npm libraries inside the bundle (dagre, marked, temml, a f
 
 ## Collisions with personal skills
 
-A skill in `~/.claude/skills/` overrides a project skill of the same name. `select.mjs` warns about these. This is why the vendored frontend skill is named `ui-design`.
+A skill in `~/.claude/skills/` overrides a project skill of the same name. `select.mjs` warns about these. The vendored frontend skill keeps upstream's name, `frontend-design`, so a personal skill of that name shadows it; the content is the same upstream skill.
 
 ## Advisor
 

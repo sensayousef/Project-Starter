@@ -55,3 +55,5 @@
 **Decision:** `.claude/skills/answer-me-with-html/` is byte-identical to upstream at the pinned commit (`dd02b7a`). Nothing is trimmed or added. The `CLAUDE.md` Reply Format section is unchanged.
 **Alternatives:** Move to upstream's newest release (an unaudited rewrite of `am.mjs`); keep the trimmed copy.
 **Consequences:** About 7.4k tokens load once a session when the skill runs. `hosts.md` and `writing.md` are gone; `am.mjs` keeps its pinned hash.
+
+**Also 2026-12-18:** `caveman`, `security-and-hardening` and the frontend skill are upstream's files too (the frontend skill keeps the name `frontend-design`). The user's rule: a requested skill ships whole and unchanged. `systematic-debugging` and `tdd` still carry small edits (renamed sibling references, one removed pointer) and are listed for the user to decide.
