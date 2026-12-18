@@ -127,7 +127,7 @@
 | `skills/pstack/SKILL.md` | The `/pstack` switch (opt-in, changes no files): turns pstack mode on for one session, `/pstack off` returns. |
 | `skills/pstack-bridge/` | House rules for pstack mode, opened only by `/pstack`: `SKILL.md`, `models.md` (model per pstack role), `scripts/locate.mjs` (finds the installed plugin), `scripts/require-model.mjs` (refuses a pstack agent started without a model). |
 | `skills/deslop/` | `deslop` skill: removes AI-generated code slop (`SKILL.md`, `LICENSE`). |
-| `skills/answer-me-with-html/references/` | Read only when needed: `hosts.md` (non-Claude-Code hosts, missing Node), `writing.md` (change markers, images, writing rules), `settings.md`, `codebase.md`, `video.md`. |
+| `skills/answer-me-with-html/references/` | Read only when needed: `settings.md`, `codebase.md`, `video.md` (upstream's files, unchanged). |
 
 ---
 

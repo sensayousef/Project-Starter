@@ -49,3 +49,9 @@
 **Decision:** pstack is a session switch: `/pstack` turns it on for one session, `/pstack off` returns. It loads nothing by default and the five overlapping skills (ponytail, caveman, tdd, systematic-debugging, verification-before-completion) stay. Nothing pstack-related goes in `.claude/rules` or a SessionStart hook.  
 **Alternatives:** A separate branch or template (two things to maintain, and they drift); a settings flag (needs a file edit and a restart); always-on (the cost that led to the revert).  
 **Consequences:** The plugin stays enabled, so its agents and hidden skills add a small listing cost. Pstack mode relies on the assistant following the suspended-rules list in the switch skill, not on enforcement. Projects that received template 3.0.0 need a hand cleanup.
+
+### [2026-12-18] The page skill is upstream's, unchanged
+**Context:** The 2026-12-05 decision cut `SKILL.md` to a core and moved detail to `references/hosts.md` and `writing.md`. The user found the result did not behave like the skill they had set up from the upstream repository, and asked for it exactly as published.
+**Decision:** `.claude/skills/answer-me-with-html/` is byte-identical to upstream at the pinned commit (`dd02b7a`). Nothing is trimmed or added. The `CLAUDE.md` Reply Format section is unchanged.
+**Alternatives:** Move to upstream's newest release (an unaudited rewrite of `am.mjs`); keep the trimmed copy.
+**Consequences:** About 7.4k tokens load once a session when the skill runs. `hosts.md` and `writing.md` are gone; `am.mjs` keeps its pinned hash.

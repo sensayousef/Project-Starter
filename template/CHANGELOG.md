@@ -12,7 +12,8 @@ Versions are set in `manifest.json`. A project records the version it received i
 - The plugin needs a one-time install per clone; see `docs/skills.md`.
 
 **Changed**
-- Nothing in default mode. The five skills (`ponytail`, `caveman`, `tdd`, `systematic-debugging`, `verification-before-completion`), the sprint-log hooks and `apply.mjs` are as in 2.1.1.
+- `answer-me-with-html` is upstream's files at the pinned commit, unchanged (the earlier trimmed copy and its `hosts.md` and `writing.md` are gone).
+- Nothing else in default mode. The five skills (`ponytail`, `caveman`, `tdd`, `systematic-debugging`, `verification-before-completion`), the sprint-log hooks and `apply.mjs` are as in 2.1.1.
 
 **Note**
 - A template version 3.0.0 existed only on a feature branch. It never shipped from `main`. A project that received it needs a hand cleanup: restore the five skills, drop its session-start hook, and remove the always-on pstack rules.
