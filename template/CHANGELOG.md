@@ -2,6 +2,23 @@
 
 Versions are set in `manifest.json`. A project records the version it received in `.claude/template-lock.json`.
 
+## 2.2.0 — 2026-12-17
+
+**Added**
+- An opt-in pstack mode, the `pstack` component. Typing `/pstack` in a session switches that session to the pstack way of working; `/pstack off` returns to the default. The default mode loads nothing from it.
+- `.claude/skills/pstack` (the switch), `.claude/skills/pstack-bridge` (house rules, model table, helper scripts) and `deslop`.
+- The plugin is pinned in `.claude/settings.json` to a reviewed commit, and `skills/catalog.json` records that commit. `scripts/skills/validate.mjs` fails when the two differ.
+- A PreToolUse hook that refuses a pstack agent started without a model, so it does not run on Opus unasked.
+- The plugin needs a one-time install per clone; see `docs/skills.md`.
+
+**Changed**
+- `answer-me-with-html` is upstream's files at the pinned commit, unchanged (the earlier trimmed copy and its `hosts.md` and `writing.md` are gone).
+- `caveman`, `security-and-hardening` and the frontend skill are upstream's files unchanged. The frontend skill is now `frontend-design`, not `ui-design`.
+- Nothing else in default mode. The five skills (`ponytail`, `caveman`, `tdd`, `systematic-debugging`, `verification-before-completion`), the sprint-log hooks and `apply.mjs` are as in 2.1.1.
+
+**Note**
+- A template version 3.0.0 existed only on a feature branch. It never shipped from `main`. A project that received it needs a hand cleanup: restore the five skills, drop its session-start hook, and remove the always-on pstack rules.
+
 ## 2.1.1 — 2026-12-05
 
 **Fixed**

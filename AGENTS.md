@@ -6,6 +6,14 @@ For the full project rules — session start, sprint workflow, folder ownership,
 
 Also read [docs/shared-lessons.md](docs/shared-lessons.md) at session start.
 
+## pstack mode (optional)
+
+The default way of working is the one in [CLAUDE.md](CLAUDE.md). For high-level or verification-heavy work there is an opt-in mode, pstack, which uses more tokens. In Claude Code, by default only the plugin's agent listing and a model-guard hook load; the rules and playbooks load when it is asked for. Never run pstack's `setup-pstack` there. The rules are in [the bridge skill](.claude/skills/pstack-bridge/SKILL.md).
+
+- **Claude Code:** type `/pstack` to switch one session to pstack mode, `/pstack off` to return. The plugin is pinned in `.claude/settings.json`; the one-time install commands are in [docs/skills.md](docs/skills.md).
+- **Cursor:** run `/add-plugin pstack`, then `/setup-pstack`. Cursor installs the current version, not the reviewed commit, and uses its own model names, so the Sonnet and Opus rules do not carry over.
+- **Others, such as Codex:** pstack ships no plugin for them. Follow the house rules in the bridge skill.
+
 ## Skills and replies
 
 Skills are in `.claude/skills/` (catalog and setup: [docs/skills.md](docs/skills.md)). For assistants other than Claude Code, `node scripts/skills/select.mjs --agent codex,cursor --install` copies them to the folder those tools read. The Sonnet main model and Opus advisor settings apply to Claude Code only.

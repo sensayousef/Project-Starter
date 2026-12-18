@@ -1,12 +1,14 @@
 // Run: node --test scripts/skills/skills.selftest.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { parseSkill, loadCatalog } from './lib.mjs';
+import { parseSkill, loadCatalog, ROOT } from './lib.mjs';
 import { detectPacks, buildCommands, parseArgs } from './select.mjs';
-import { checkSkill, checkCatalog } from './validate.mjs';
+import { checkSkill, checkCatalog, checkPlugins } from './validate.mjs';
+import { locate } from '../../.claude/skills/pstack-bridge/scripts/locate.mjs';
 
 const catalog = loadCatalog();
 
@@ -89,6 +91,62 @@ test('validator reports a wrong name, unknown field and oversize body', () => {
 test('validator rejects an unpinned source', () => {
   const broken = { ...catalog, sources: { ...catalog.sources, 'prisma/skills': { commit: 'main', license: 'MIT' } } };
   assert.match(checkCatalog(broken).join('\n'), /prisma\/skills/);
+});
+
+const PIN = 'b'.repeat(40);
+const pinned = (overrides = {}) => ({ plugins: { tool: { marketplace: 'shop', repo: 'o/r', commit: PIN, license: 'MIT', ...overrides } } });
+const pluginSettings = (ref) => ({ extraKnownMarketplaces: { shop: { source: { source: 'github', repo: 'o/r', ref } } } });
+
+test('validator ties a plugin to the reviewed commit, and leaves projects without it alone', () => {
+  assert.deepEqual(checkPlugins(pinned(), pluginSettings(PIN)), []);
+  assert.match(checkPlugins(pinned(), pluginSettings('main')).join(), /tool/);
+  assert.match(checkPlugins(pinned({ commit: 'main' }), pluginSettings('main')).join(), /full SHA/);
+  assert.deepEqual(checkPlugins(pinned(), { enabledPlugins: { 'their-own@place': true } }), []);
+});
+
+test('this template turns on exactly the plugins it reviewed', () => {
+  const settings = JSON.parse(readFileSync(join(ROOT, '.claude', 'settings.json'), 'utf8'));
+  const reviewed = Object.entries(catalog.plugins);
+  assert.deepEqual(settings.enabledPlugins, Object.fromEntries(reviewed.map(([name, p]) => [`${name}@${p.marketplace}`, true])));
+  for (const [, p] of reviewed) assert.equal(settings.extraKnownMarketplaces[p.marketplace].source.ref, p.commit);
+});
+
+test('the locator finds the pinned copy, and says when it is another one, another project\'s or missing', (t) => {
+  const config = mkdtempSync(join(tmpdir(), 'locate-'));
+  t.after(() => rmSync(config, { recursive: true, force: true }));
+  const install = (name, gitCommitSha) => {
+    const installPath = join(config, name);
+    mkdirSync(join(installPath, 'skills', 'poteto-mode'), { recursive: true });
+    writeFileSync(join(installPath, 'skills', 'poteto-mode', 'SKILL.md'), 'x');
+    return { scope: 'project', projectPath: 'C:\\Work\\App', installPath, gitCommitSha };
+  };
+  const register = (...entries) => {
+    mkdirSync(join(config, 'plugins'), { recursive: true });
+    writeFileSync(join(config, 'plugins', 'installed_plugins.json'), JSON.stringify({ plugins: { 'pstack@cursor-plugins': entries } }));
+  };
+  const here = 'c:/work/app/';
+  assert.equal(locate(config, PIN, here).status, 'missing');
+  const other = install('other', 'c'.repeat(40));
+  register(other);
+  assert.equal(locate(config, PIN, here).status, 'other');
+  const right = install('right', PIN);
+  register(other, right, { ...right, installPath: join(config, 'deleted') });
+  assert.deepEqual(locate(config, PIN, here), { status: 'pinned', root: right.installPath });
+  assert.deepEqual(locate(config, PIN, 'c:/work/other'), { status: 'elsewhere', root: right.installPath });
+  register({ ...right, scope: 'user', projectPath: undefined });
+  assert.equal(locate(config, PIN, 'c:/work/other').status, 'pinned');
+});
+
+test('a pstack agent without a model is refused, because its own file names Opus', () => {
+  const hook = join(ROOT, '.claude', 'skills', 'pstack-bridge', 'scripts', 'require-model.mjs');
+  const start = (tool_input) => spawnSync(process.execPath, [hook], { input: JSON.stringify({ tool_name: 'Agent', tool_input }), encoding: 'utf8' });
+  const refused = start({ subagent_type: 'pstack:poteto-agent', prompt: 'x' });
+  assert.equal(refused.status, 2);
+  assert.match(refused.stderr, /pstack-bridge\/models\.md/);
+  assert.equal(start({ subagent_type: 'pstack:poteto-agent', model: 'sonnet' }).status, 0);
+  assert.equal(start({ subagent_type: 'pstack:poteto-agent', model: 'opus' }).status, 0, 'the user may name Opus');
+  assert.equal(start({ subagent_type: 'Explore' }).status, 0);
+  assert.equal(start(undefined).status, 0);
 });
 
 test('the committed catalog is valid', () => {

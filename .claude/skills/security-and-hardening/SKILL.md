@@ -1,9 +1,7 @@
 ---
 name: security-and-hardening
-description: Hardens code against vulnerabilities. Use when handling user input, auth, sessions, secrets, uploads, personal data, third-party integrations or LLM output, and when auditing dependencies.
+description: Hardens code against vulnerabilities. Use when auditing an input handler for vulnerabilities, when handling user input, authentication, data storage, or external integrations, or when checking a login flow is safe against the OWASP Top Ten. Use when building any feature that accepts untrusted data, manages user sessions or session cookies, or interacts with third-party services. Use when auditing dependencies for known vulnerabilities, triaging package-manager audit findings, or assessing supply-chain risk in a new package. Use when personal data or privacy compliance (GDPR, CCPA) is involved.
 ---
-
-<!-- Modified from upstream: shorter description; points at a skill this template ships. -->
 
 # Security and Hardening
 
@@ -151,7 +149,7 @@ Hardening asks "can an attacker read it?" Privacy asks "should *we* hold it at a
 - **Support the data-subject rights your jurisdiction requires** (GDPR, CCPA, and kin): export, correct, delete. Design the schema so a user's data is findable and erasable, not smeared irreversibly across systems.
 - **Consent gates collection and third-party sharing, and is auditable.** Sending PII to an analytics, ad, or LLM vendor is sharing; the vendor needs a data-processing agreement. Make region a configurable policy, not a hardcoded assumption.
 
-Classification table: [Data classification](references/hardening-patterns.md#data-classification). A privacy incident starts the breach-notification clock; run the postmortem with the `systematic-debugging` skill.
+Classification table: [Data classification](references/hardening-patterns.md#data-classification). A privacy incident starts the breach-notification clock; run the postmortem with the `debugging-and-error-recovery` skill.
 
 ### AI / LLM features
 
