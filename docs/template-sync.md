@@ -39,6 +39,8 @@ It never commits, stashes or deletes, never replaces a setting or a hook, and on
 
 `--skip` takes any key the preview prints, for example `lines:.gitattributes` or `setting:model`.
 
+**Branches.** Files land on the branch that is checked out when `--write` runs. Skills load from the checked-out branch, so a skill such as `/pstack` is missing on any other branch until the commit that added it is merged or cherry-picked there. If `/pstack` does not show in a project's menu, run `git ls-tree -r --name-only HEAD | grep skills/pstack/SKILL.md`; no output means the branch you are on does not have it.
+
 One exception to "never overwrite a change": a hook script that differs only in its list of code folders and its comment lines is updated, and the folders move to `.claude/template.json`.
 
 ## Scan
