@@ -106,3 +106,8 @@
 ---
 
 > When done: move this file to `tasks/archive/sprint-01-init.md`, remove from `tasks/active.md`.
+
+### 2026-12-18 — Page skill shipped exactly as upstream (reverses the 2026-12-05 trim)
+- What changed: `.claude/skills/answer-me-with-html/` is byte-identical to upstream at the pinned commit dd02b7a (trimmed `SKILL.md`, `hosts.md`, `writing.md` removed); `skills/catalog.json` (budget exception, `changes: none`), `docs/skills.md`, `docs/decisions.md` (ADR 2026-12-18), `INDEX.md`, `template/CHANGELOG.md`, manifest description (about 7,500 tokens). Pushed to PR 3.
+- Why: the user found the trimmed skill behaved differently from the one they set up, and asked for it unchanged in every project.
+- Status: 58/58 script tests, validator OK. Fixed on branches in Software warehouse (uncommitted), Batcave (chore/dual-mode-template), FrogoTrip (fix/page-skill-upstream), OmniCortex (fix/page-skill-upstream). Upstream's newest release (0.6.5) was not adopted: unaudited rewrite of am.mjs.
